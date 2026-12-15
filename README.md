@@ -24,7 +24,7 @@ In production the container terminates TLS itself: `SERVER_NAME=api.pinchapp.fyi
 - **Push to `main`** → `check` → `build` (arm64 `prod` image → `ghcr.io/maciej-jedral/pinch-backend:sha-<commit>` + `latest`) → `deploy` (SSH to the EC2 box: copy `compose.prod.yml` + a generated `.env`, `pull`, run migrations, `up -d`, smoke-test `https://api.pinchapp.fyi/api/hello`).
 - **Rollback**: Actions → pick the run of the commit you want → re-run the **`deploy` job only** (*Re-run all jobs* would rebuild the image from an unpinned base and overwrite that `sha-…` tag). The VM runs the pinned `sha-…` tag, never `latest`.
 
-Only `main` may deploy to the `production` environment (deployment-branch policy). Rationale for all of this: the decision log in the meta-repo's `AGENTS.md`.
+Only `main` may deploy to the `production` environment (deployment-branch policy). Rationale for all of this: [`docs/adr/`](docs/adr/).
 
 ## Operations
 
