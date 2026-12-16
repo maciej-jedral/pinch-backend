@@ -12,7 +12,8 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
 - **Pipeline** — `.github/workflows/deploy.yml`: PR → `check`; push to `main` → `check` → `build` (arm64
   `prod` image → GHCR `sha-<sha>` + `latest`) → `deploy` (SSH as `ubuntu`, write
   `/opt/pinch/{compose.yml,.env}`, `pull`, `doctrine:migrations:migrate`, `up -d`, smoke test). Secrets in
-  the GitHub `production` environment. `.github/workflows/code-review.yml` runs the AI reviewer (meta
+  the GitHub `production` environment. `main` has a GitHub ruleset (no bypass): PR required, `Lint,
+  analyse, test` must pass. `.github/workflows/code-review.yml` runs the AI reviewer (meta
   `AGENTS.md`); its rules for this repo: `.github/review-rules.md`.
 - **Rollback** = re-run an older run's `deploy` job only, never all jobs. Code only: write
   expand/contract migrations.
