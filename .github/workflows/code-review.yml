@@ -1,0 +1,36 @@
+# AI code review (spec: docs/specs/0001-code-review-agent.md in the pinch meta repo).
+# This file decides *when* a review runs; the job and the prompt live in the meta repo.
+#   PR opened as non-draft, or marked ready for review  -> review
+#   owner comments "@claude review" on a PR             -> review again
+#   pushes to an open PR                                 -> nothing
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request'
+        && !github.event.pull_request.draft
+        && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && contains(github.event.comment.body, '@claude review')
+        && github.event.comment.author_association == 'OWNER')
+    # Job level, so comments that do not trigger a review never cancel one.
+    concurrency:
+      group: code-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    uses: maciej-jedral/pinch/.github/workflows/code-review.yml@main
+    with:
+      pr_number: ${{ github.event.pull_request.number || github.event.issue.number }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
