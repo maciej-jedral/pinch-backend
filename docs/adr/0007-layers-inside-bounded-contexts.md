@@ -41,7 +41,8 @@ folder: one database, one schema.
 `tests/…/Infrastructure/…` integration tests against the test database, `tests/…/UI/Http/…`
 `WebTestCase` tests.
 
-**Enforcement:** deptrac checks the layer, library and context rules in CI and in the Claude Code Stop hook.
+**Enforcement:** deptrac checks the layer, library and context rules in CI and in the Claude Code Stop hook
+(`.claude/hooks/backend-deptrac.sh` in the meta repo).
 
 ## Alternatives considered
 
