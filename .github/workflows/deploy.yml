@@ -53,6 +53,7 @@ jobs:
 
       - run: composer cs-check
       - run: composer stan
+      - run: composer deptrac
       - run: composer test
 
   build:
