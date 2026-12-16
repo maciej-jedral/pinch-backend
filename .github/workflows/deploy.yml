@@ -27,6 +27,10 @@ jobs:
     services:
       postgres:
         image: postgres:18-alpine
+        # Service images are pulled before any step runs, so they carry their own Docker Hub login.
+        credentials:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_DB: pinch
           POSTGRES_USER: pinch
@@ -70,6 +74,12 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The Dockerfile's base images (dunglas/frankenphp, composer) come from Docker Hub.
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - uses: docker/build-push-action@v6
         with:
