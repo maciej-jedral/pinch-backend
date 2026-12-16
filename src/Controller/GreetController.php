@@ -16,7 +16,7 @@ final class GreetController
     {
         $name = trim((string) $request->query->get('name', ''));
 
-        if ('' !== $name) {
+        if ('' === $name) {
             return new JsonResponse(['error' => 'name is required'], 400);
         }
 
