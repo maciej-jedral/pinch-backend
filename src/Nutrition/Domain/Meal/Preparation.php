@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Nutrition\Domain\Meal;
 
 use App\Nutrition\Domain\RuleViolation;
+use Doctrine\ORM\Mapping as ORM;
 
 /** The how-to on a Meal: one or more steps, in order. Steps are numbered by their order, never stored. */
+#[ORM\Embeddable]
 final class Preparation
 {
     /** @var list<string> */
+    #[ORM\Column(name: 'preparation', type: 'json', options: ['jsonb' => true])]
     private array $steps;
 
     /** @param list<string> $steps */

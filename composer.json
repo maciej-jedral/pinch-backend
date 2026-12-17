@@ -19,6 +19,7 @@
         "symfony/flex": "^2",
         "symfony/framework-bundle": "7.4.*",
         "symfony/runtime": "7.4.*",
+        "symfony/uid": "7.4.*",
         "symfony/yaml": "7.4.*"
     },
     "config": {
@@ -70,6 +71,7 @@
         "stan": "phpstan analyse",
         "test": [
             "bin/console doctrine:database:create --env=test --if-not-exists",
+            "bin/console doctrine:migrations:migrate --env=test --no-interaction --allow-no-migration",
             "phpunit"
         ]
     },

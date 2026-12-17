@@ -7,20 +7,32 @@ namespace App\Nutrition\Domain\Meal;
 use App\Nutrition\Domain\Food\Food;
 use App\Nutrition\Domain\Food\Measure;
 use App\Nutrition\Domain\Nutrient\Nutrition;
+use Doctrine\ORM\Mapping as ORM;
 
 /** A Food in a quantity, as part of a Meal. The quantity is in the Food's unit, or in one of its Measures. */
+#[ORM\Entity]
+#[ORM\Table(name: 'ingredient')]
 class Ingredient
 {
     /** Decimal string, as stored. */
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 3)]
     private string $amount;
 
     /** Use the Meal's constructor. */
     public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(type: 'guid')]
         private string $id,
+        #[ORM\ManyToOne(inversedBy: 'ingredients')]
+        #[ORM\JoinColumn(nullable: false)]
         private Meal $meal,
+        #[ORM\Column]
         private int $position,
+        #[ORM\ManyToOne]
+        #[ORM\JoinColumn(nullable: false)]
         private Food $food,
         float $amount,
+        #[ORM\ManyToOne]
         private ?Measure $measure,
     ) {
         $this->amount = (string) $amount;

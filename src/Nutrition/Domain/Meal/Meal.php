@@ -8,23 +8,33 @@ use App\Nutrition\Domain\Food\Food;
 use App\Nutrition\Domain\Food\Measure;
 use App\Nutrition\Domain\Nutrient\Nutrition;
 use App\Nutrition\Domain\RuleViolation;
+use Doctrine\ORM\Mapping as ORM;
 
 /**
  * A named, reusable thing you eat, made of Ingredients in order, yielding N servings. The aggregate root of
  * its Ingredients.
  */
+#[ORM\Entity]
+#[ORM\Table(name: 'meal')]
 class Meal
 {
     /** @var iterable<Ingredient> */
+    #[ORM\OneToMany(targetEntity: Ingredient::class, mappedBy: 'meal', cascade: ['persist'])]
+    #[ORM\OrderBy(['position' => 'ASC'])]
     private iterable $ingredients;
 
     /**
      * @param list<array{id: string, food: Food, amount: float, measure?: ?Measure}> $ingredients in order
      */
     public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(type: 'guid')]
         private string $id,
+        #[ORM\Column]
         private string $name,
+        #[ORM\Column]
         private int $yield,
+        #[ORM\Embedded(class: Preparation::class, columnPrefix: false)]
         private Preparation $preparation,
         array $ingredients,
     ) {

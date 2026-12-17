@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\Nutrition\Domain\Food;
 
+use Doctrine\ORM\Mapping as ORM;
+
 /** A household way of counting a Food, in its unit: 1 egg = 50 g. Part of the Food aggregate. */
+#[ORM\Entity]
+#[ORM\Table(name: 'measure')]
 class Measure
 {
     /** Decimal string, as stored. */
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 3)]
     private string $amount;
 
     /** Use Food::addMeasure(). */
     public function __construct(
+        #[ORM\Id]
+        #[ORM\Column(type: 'guid')]
         private string $id,
+        #[ORM\ManyToOne(inversedBy: 'measures')]
+        #[ORM\JoinColumn(nullable: false)]
         private Food $food,
+        #[ORM\Column(length: 100)]
         private string $name,
         float $amount,
     ) {
