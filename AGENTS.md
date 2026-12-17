@@ -10,7 +10,9 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
 ## Current state
 
 - **Layout** ([ADR 0007](docs/adr/0007-layers-inside-bounded-contexts.md)): `src/<Context>/{Domain,
-  Application,Infrastructure,UI}`, namespaces `App\<Context>\<Layer>\…`. `Nutrition` is the domain model
+  Application,Infrastructure,UI}`, namespaces `App\<Context>\<Layer>\…`. Two contexts and `Platform`;
+  a context reads another only from its Infrastructure, through the other's Application
+  ([ADR 0008](docs/adr/0008-assistant-context.md)). `Nutrition` is the domain model
   (`../docs/domain/domain-model.md`): aggregates `Food` (with `Measure`, `NutrientAmount`), `Meal` (with
   `Ingredient`, `Preparation`), `Nutrient`, and the `Nutrition` value object that does the calculations;
   a broken domain rule throws `RuleViolation`. `Platform` holds non-domain code, including the
@@ -31,12 +33,27 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
   `GET /api/meals` (id and name, by name) and `GET /api/meals/{id}` (calculated nutrition per serving and
   breakdown; `404 {"error":"Meal not found"}` for an unknown or malformed id) in
   `Nutrition\UI\Http\MealsController`.
+- **Assistant** (the chef, `../docs/domain/domain-model.md` → Assistant): `POST /api/chef` in
+  `Assistant\UI\Http\ChefController` takes multipart `audio` (WebM/MP4, ≤ 1 MB, else `413`) or JSON
+  `{"text"}` (1–200 chars), else `400`; answers `{heard, actions: [{type: "searchMeals", mealIds}],
+  message: null}`. Use case `AskChef` over ports `SpeechToText`, `Chef`, `MealCatalog`; the controller
+  checks `ChefUsagePolicy` first. Bindings in `config/services.yaml`: Groq adapters
+  (`Infrastructure/Groq`, sharing `GroqApi`: key, timeouts, `429` → `ChefBusy`, other failures →
+  `ChefUnavailable`), `NutritionMealCatalog` (calls `Nutrition\Application\ListMealOutlines`, the only
+  crossing), `IpRateLimitPolicy` (10 a minute sliding, 20 a day fixed, per client IP, in the app cache;
+  `config/packages/rate_limiter.yaml`). Errors: `429` (our limit or Groq's), `503` (no key or Groq
+  failed; the reason is logged, never returned). Env: `GROQ_API_KEY` (empty = chef off),
+  `GROQ_CHAT_MODEL` (`openai/gpt-oss-120b`), `GROQ_TRANSCRIPTION_MODEL` (`whisper-large-v3-turbo`).
+  Groq's free tier: 100 requests a day and 8k tokens a minute per model for the whole account. Tests bind
+  `FakeChef` and `FakeSpeechToText` (`when@test` in `services.yaml`) and an in-memory limiter store; no
+  test calls Groq.
 - **CLI** (`UI/Cli`): `bin/console app:import-meals data/meals.json` fills a database with no Foods or
   Meals from the fixture file (throwaway seed data), in one transaction; it refuses a non-empty one.
 - **Tooling** (inside the container): `composer test` (creates and migrates the test DB, then PHPUnit;
   Infrastructure and HTTP tests truncate Foods and Meals in `setUp`), `composer stan`
   (phpstan level 8), `composer deptrac` (layer, library and context rules in `deptrac.yaml`; a library is
-  usable only once a layer collects it and a rule allows it), `composer cs-check` / `cs-fix`
+  usable only once a layer collects it and a rule allows it; HTTP client, rate limiter and mime are
+  Infrastructure only), `composer cs-check` / `cs-fix`
   (php-cs-fixer).
 - **Pipeline** — `.github/workflows/deploy.yml`: PR → `check` (cs-check, stan, deptrac, test); push to
   `main` → `check` → `build` (arm64 `prod` image → GHCR `sha-<sha>` + `latest`) → `deploy` (SSH as `ubuntu`, write
