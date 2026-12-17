@@ -1,0 +1,52 @@
+# Layer, library and context rules from docs/adr/0007-layers-inside-bounded-contexts.md.
+# Run with `composer deptrac`. Uncovered dependencies fail the run: a library is allowed
+# only once it belongs to a layer below and a rule lists it.
+deptrac:
+  paths:
+    - ./src
+  exclude_files:
+    - '#.*/src/Kernel\.php$#'
+
+  layers:
+    # Contexts × layers
+    - name: NutritionDomain
+      collectors: [{ type: directory, value: src/Nutrition/Domain/.* }]
+    - name: NutritionApplication
+      collectors: [{ type: directory, value: src/Nutrition/Application/.* }]
+    - name: NutritionInfrastructure
+      collectors: [{ type: directory, value: src/Nutrition/Infrastructure/.* }]
+    - name: NutritionUI
+      collectors: [{ type: directory, value: src/Nutrition/UI/.* }]
+    - name: PlatformDomain
+      collectors: [{ type: directory, value: src/Platform/Domain/.* }]
+    - name: PlatformApplication
+      collectors: [{ type: directory, value: src/Platform/Application/.* }]
+    - name: PlatformInfrastructure
+      collectors: [{ type: directory, value: src/Platform/Infrastructure/.* }]
+    - name: PlatformUI
+      collectors: [{ type: directory, value: src/Platform/UI/.* }]
+
+    # Libraries
+    - name: Symfony
+      collectors: [{ type: classLike, value: '^Symfony\\' }]
+    - name: DoctrineMapping
+      collectors: [{ type: classLike, value: '^Doctrine\\ORM\\Mapping\\' }]
+    - name: Doctrine
+      collectors:
+        - type: bool
+          must: [{ type: classLike, value: '^Doctrine\\' }]
+          must_not: [{ type: classLike, value: '^Doctrine\\ORM\\Mapping\\' }]
+
+  ruleset:
+    NutritionDomain: [PlatformDomain, DoctrineMapping]
+    NutritionApplication: [NutritionDomain, PlatformDomain, PlatformApplication]
+    NutritionInfrastructure:
+      [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformInfrastructure,
+       Symfony, Doctrine, DoctrineMapping]
+    NutritionUI: [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformUI, Symfony]
+
+    # Platform never depends on a context.
+    PlatformDomain: [DoctrineMapping]
+    PlatformApplication: [PlatformDomain]
+    PlatformInfrastructure: [PlatformDomain, PlatformApplication, Symfony, Doctrine, DoctrineMapping]
+    PlatformUI: [PlatformDomain, PlatformApplication, Symfony]

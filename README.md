@@ -8,6 +8,7 @@ This repo isn't meant to be run standalone — see the [`pinch`](https://github.
 
 - `composer cs-check` / `composer cs-fix` — php-cs-fixer (`@Symfony` + `@PER-CS2.0`)
 - `composer stan` — phpstan (level 8)
+- `composer deptrac` — deptrac: layer and bounded-context dependency rules (`deptrac.yaml`, [ADR 0007](docs/adr/0007-layers-inside-bounded-contexts.md))
 - `composer test` — PHPUnit
 
 ## Docker image
@@ -20,7 +21,7 @@ In production the container terminates TLS itself: `SERVER_NAME=api.pinchapp.fyi
 
 `.github/workflows/deploy.yml`:
 
-- **Pull request** → `check`: `composer cs-check`, `composer stan`, `composer test` (against a Postgres 18 service; `composer test` creates the `pinch_test` database itself).
+- **Pull request** → `check`: `composer cs-check`, `composer stan`, `composer deptrac`, `composer test` (against a Postgres 18 service; `composer test` creates the `pinch_test` database itself).
 - **Push to `main`** → `check` → `build` (arm64 `prod` image → `ghcr.io/maciej-jedral/pinch-backend:sha-<commit>` + `latest`) → `deploy` (SSH to the EC2 box: copy `compose.prod.yml` + a generated `.env`, `pull`, run migrations, `up -d`, smoke-test `https://api.pinchapp.fyi/api/hello`).
 - **Rollback**: Actions → pick the run of the commit you want → re-run the **`deploy` job only** (*Re-run all jobs* would rebuild the image from an unpinned base and overwrite that `sha-…` tag). The VM runs the pinned `sha-…` tag, never `latest`.
 

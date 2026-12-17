@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Controller;
+namespace App\Tests\Platform\UI\Http;
 
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 

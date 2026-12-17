@@ -2,10 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Platform\UI\Http;
 
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception as DBALException;
+use App\Platform\Application\DatabaseStatus;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -13,21 +12,15 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HelloController
 {
     public function __construct(
-        private readonly Connection $connection,
+        private readonly DatabaseStatus $databaseStatus,
     ) {}
 
     #[Route('/hello', name: 'app_hello', methods: ['GET'])]
     public function __invoke(): JsonResponse
     {
-        try {
-            $databaseConnected = 1 === (int) $this->connection->fetchOne('SELECT 1');
-        } catch (DBALException) {
-            $databaseConnected = false;
-        }
-
         return new JsonResponse([
             'message' => 'Hello from Symfony',
-            'database' => $databaseConnected ? 'connected' : 'unreachable',
+            'database' => $this->databaseStatus->isReachable() ? 'connected' : 'unreachable',
         ]);
     }
 }
