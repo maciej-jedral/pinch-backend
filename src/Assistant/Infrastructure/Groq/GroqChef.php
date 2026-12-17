@@ -24,7 +24,8 @@ final readonly class GroqChef implements Chef
         Choose the Meals below that match the request and call search_meals with their keys, best match first.
         Judge by each Meal's name and its Foods. Understand translations, synonyms and vague wishes
         ("something light", "coś z jajkiem" = something with egg, "makaron" = pasta). Include every Meal that
-        fits, and only those. If the request is about food but nothing fits, call search_meals with an empty list.
+        fits and leave out those that don't (no breakfasts for a dinner, nothing with meat for a vegetarian).
+        If the request is about food but nothing fits, call search_meals with an empty list.
         If the request is not about food or eating at all, call not_about_food.
 
         Meals (key | name | Foods):

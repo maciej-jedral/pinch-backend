@@ -49,7 +49,8 @@ final readonly class GroqApi
                 throw new ChefBusy('Groq is rate limiting.');
             }
             if ($status >= 300) {
-                throw new ChefUnavailable(\sprintf('Groq answered %d to %s.', $status, $path));
+                // For the log only: the controller never shows an exception message to a client.
+                throw new ChefUnavailable(\sprintf('Groq answered %d to %s: %s', $status, $path, mb_substr($response->getContent(false), 0, 300)));
             }
 
             return $response->toArray();
