@@ -1,4 +1,5 @@
-# Layer, library and context rules from docs/adr/0007-layers-inside-bounded-contexts.md.
+# Layer, library and context rules from docs/adr/0007-layers-inside-bounded-contexts.md and
+# docs/adr/0008-assistant-context.md (contexts use each other only Infrastructure → Application).
 # Run with `composer deptrac`. Uncovered dependencies fail the run: a library is allowed
 # only once it belongs to a layer below and a rule lists it.
 deptrac:
@@ -17,6 +18,14 @@ deptrac:
       collectors: [{ type: directory, value: src/Nutrition/Infrastructure/.* }]
     - name: NutritionUI
       collectors: [{ type: directory, value: src/Nutrition/UI/.* }]
+    - name: AssistantDomain
+      collectors: [{ type: directory, value: src/Assistant/Domain/.* }]
+    - name: AssistantApplication
+      collectors: [{ type: directory, value: src/Assistant/Application/.* }]
+    - name: AssistantInfrastructure
+      collectors: [{ type: directory, value: src/Assistant/Infrastructure/.* }]
+    - name: AssistantUI
+      collectors: [{ type: directory, value: src/Assistant/UI/.* }]
     - name: PlatformDomain
       collectors: [{ type: directory, value: src/Platform/Domain/.* }]
     - name: PlatformApplication
@@ -28,7 +37,21 @@ deptrac:
 
     # Libraries
     - name: Symfony
-      collectors: [{ type: classLike, value: '^Symfony\\' }]
+      collectors:
+        - type: bool
+          must: [{ type: classLike, value: '^Symfony\\' }]
+          must_not:
+            - { type: classLike, value: '^Symfony\\(Component|Contracts)\\HttpClient\\' }
+            - { type: classLike, value: '^Symfony\\Component\\RateLimiter\\' }
+            - { type: classLike, value: '^Symfony\\Component\\Mime\\' }
+    # Talking to outside services and limiting callers: Infrastructure only.
+    - name: OutsideServices
+      collectors:
+        - { type: classLike, value: '^Symfony\\(Component|Contracts)\\HttpClient\\' }
+        - { type: classLike, value: '^Symfony\\Component\\RateLimiter\\' }
+        - { type: classLike, value: '^Symfony\\Component\\Mime\\' }
+    - name: PsrLog
+      collectors: [{ type: classLike, value: '^Psr\\Log\\' }]
     - name: DoctrineMapping
       collectors: [{ type: classLike, value: '^Doctrine\\ORM\\Mapping\\' }]
     - name: Doctrine
@@ -44,6 +67,14 @@ deptrac:
       [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformInfrastructure,
        Symfony, Doctrine, DoctrineMapping]
     NutritionUI: [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformUI, Symfony]
+
+    # Assistant reads Nutrition only from its Infrastructure, through Nutrition's Application (ADR 0008).
+    AssistantDomain: [PlatformDomain]
+    AssistantApplication: [AssistantDomain, PlatformDomain, PlatformApplication]
+    AssistantInfrastructure:
+      [AssistantDomain, AssistantApplication, NutritionApplication, PlatformDomain, PlatformApplication,
+       PlatformInfrastructure, Symfony, OutsideServices]
+    AssistantUI: [AssistantDomain, AssistantApplication, PlatformDomain, PlatformApplication, PlatformUI, Symfony, PsrLog]
 
     # Platform never depends on a context.
     PlatformDomain: [DoctrineMapping]

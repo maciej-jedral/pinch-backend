@@ -21,3 +21,20 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+    # The chef's providers and limits (spec 0005). Changing one is one adapter and one line here.
+    App\Assistant\Application\SpeechToText: '@App\Assistant\Infrastructure\Groq\GroqSpeechToText'
+    App\Assistant\Application\Chef: '@App\Assistant\Infrastructure\Groq\GroqChef'
+    App\Assistant\Application\MealCatalog: '@App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog'
+    App\Assistant\Application\ChefUsagePolicy: '@App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy'
+
+when@test:
+    services:
+        # No test calls Groq: the Chef and speech to text are fakes the tests steer.
+        App\Tests\Assistant\Application\FakeChef:
+            public: true
+        App\Tests\Assistant\Application\FakeSpeechToText:
+            public: true
+        App\Assistant\Application\Chef: '@App\Tests\Assistant\Application\FakeChef'
+        App\Assistant\Application\SpeechToText: '@App\Tests\Assistant\Application\FakeSpeechToText'
+

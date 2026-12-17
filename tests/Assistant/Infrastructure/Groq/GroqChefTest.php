@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Assistant\Infrastructure\Groq;
+
+use App\Assistant\Application\ChefBusy;
+use App\Assistant\Application\ChefUnavailable;
+use App\Assistant\Application\MealOutline;
+use App\Assistant\Domain\SearchMeals;
+use App\Assistant\Infrastructure\Groq\GroqApi;
+use App\Assistant\Infrastructure\Groq\GroqChef;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+
+final class GroqChefTest extends TestCase
+{
+    /** @var list<array{method: string, url: string, options: array<string, mixed>}> */
+    private array $requests = [];
+
+    private function chef(MockResponse $response, string $key = 'gsk_test'): GroqChef
+    {
+        $client = new MockHttpClient(function (string $method, string $url, array $options) use ($response): MockResponse {
+            $this->requests[] = ['method' => $method, 'url' => $url, 'options' => $options];
+
+            return $response;
+        });
+
+        return new GroqChef(new GroqApi($client, $key), 'chat-model');
+    }
+
+    /** @param array<string, mixed> $arguments */
+    private static function toolCall(string $name, array $arguments = []): MockResponse
+    {
+        return new MockResponse((string) json_encode(['choices' => [['message' => ['role' => 'assistant', 'tool_calls' => [
+            ['id' => 'call_1', 'type' => 'function', 'function' => ['name' => $name, 'arguments' => json_encode((object) $arguments)]],
+        ]]]]]));
+    }
+
+    /** @return list<MealOutline> */
+    private static function meals(): array
+    {
+        return [
+            new MealOutline('id-carbonara', 'Spaghetti carbonara', ['Spaghetti', 'Egg']),
+            new MealOutline('id-oats', 'Overnight oats', ['Oats', 'Milk']),
+        ];
+    }
+
+    public function testAsksForAToolCallWithTheMealsInTheSystemPrompt(): void
+    {
+        $this->chef(self::toolCall('not_about_food'))->ask('chcę spaghetti', self::meals());
+
+        self::assertCount(1, $this->requests);
+        ['method' => $method, 'url' => $url, 'options' => $options] = $this->requests[0];
+        self::assertSame('POST', $method);
+        self::assertSame('https://api.groq.com/openai/v1/chat/completions', $url);
+        self::assertContains('Authorization: Bearer gsk_test', $options['headers']);
+        self::assertIsString($options['body']);
+        $body = json_decode($options['body'], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame('chat-model', $body['model']);
+        self::assertSame('required', $body['tool_choice']);
+        self::assertSame(['search_meals', 'not_about_food'], array_map(static fn(array $tool): string => $tool['function']['name'], $body['tools']));
+        self::assertSame('system', $body['messages'][0]['role']);
+        self::assertStringContainsString('M1 | Spaghetti carbonara | Spaghetti, Egg', $body['messages'][0]['content']);
+        self::assertStringContainsString('M2 | Overnight oats | Oats, Milk', $body['messages'][0]['content']);
+        self::assertSame(['role' => 'user', 'content' => 'chcę spaghetti'], $body['messages'][1]);
+    }
+
+    public function testSearchMealsBecomesASearchMealsActionWithTheMealIds(): void
+    {
+        $reply = $this->chef(self::toolCall('search_meals', ['meal_ids' => ['M2', 'M1']]))->ask('breakfast', self::meals());
+
+        self::assertSame('breakfast', $reply->heard());
+        self::assertEquals([new SearchMeals(['id-oats', 'id-carbonara'])], $reply->actions());
+    }
+
+    public function testAnEmptySearchIsASearchForNothing(): void
+    {
+        $reply = $this->chef(self::toolCall('search_meals', ['meal_ids' => []]))->ask('sushi', self::meals());
+
+        self::assertEquals([new SearchMeals([])], $reply->actions());
+    }
+
+    public function testAnUnknownMealKeyIsPassedOnForTheUseCaseToDrop(): void
+    {
+        $reply = $this->chef(self::toolCall('search_meals', ['meal_ids' => ['M7', 'M1']]))->ask('x', self::meals());
+
+        self::assertEquals([new SearchMeals(['M7', 'id-carbonara'])], $reply->actions());
+    }
+
+    public function testNotAboutFoodHasNoActions(): void
+    {
+        $reply = $this->chef(self::toolCall('not_about_food'))->ask("what's the weather?", self::meals());
+
+        self::assertSame("what's the weather?", $reply->heard());
+        self::assertSame([], $reply->actions());
+    }
+
+    public function testRateLimitIsBusy(): void
+    {
+        $this->expectException(ChefBusy::class);
+        $this->chef(new MockResponse('{"error":{"message":"Rate limit reached"}}', ['http_code' => 429]))->ask('egg', self::meals());
+    }
+
+    /** @return iterable<string, array{MockResponse}> */
+    public static function failures(): iterable
+    {
+        yield 'server error' => [new MockResponse('oops', ['http_code' => 500])];
+        yield 'bad key' => [new MockResponse('{"error":{}}', ['http_code' => 401])];
+        yield 'network' => [new MockResponse('', ['error' => 'Could not resolve host'])];
+        yield 'not JSON' => [new MockResponse('<html>')];
+        yield 'no tool call' => [new MockResponse('{"choices":[{"message":{"content":"Hi!"}}]}')];
+        yield 'unknown tool' => [self::toolCall('order_pizza')];
+        yield 'bad arguments' => [self::toolCall('search_meals', ['meal_ids' => 'M1'])];
+    }
+
+    #[DataProvider('failures')]
+    public function testAnyOtherFailureIsUnavailable(MockResponse $response): void
+    {
+        $this->expectException(ChefUnavailable::class);
+        $this->chef($response)->ask('egg', self::meals());
+    }
+
+    public function testWithoutAKeyItIsUnavailableAndCallsNothing(): void
+    {
+        try {
+            $this->chef(self::toolCall('not_about_food'), key: '')->ask('egg', self::meals());
+            self::fail('Expected ChefUnavailable');
+        } catch (ChefUnavailable) {
+            self::assertSame([], $this->requests);
+        }
+    }
+}
