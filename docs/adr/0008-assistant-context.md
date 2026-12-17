@@ -1,6 +1,6 @@
 # 0008. Assistant as a bounded context
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-17
 
 ## Context
