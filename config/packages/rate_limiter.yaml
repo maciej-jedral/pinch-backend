@@ -1,0 +1,24 @@
+# How often a Caller may ask the chef (spec 0005 R6), used by
+# App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy. Counted in the app cache.
+framework:
+    rate_limiter:
+        chef_per_minute:
+            policy: sliding_window
+            limit: 10
+            interval: '1 minute'
+        chef_per_day:
+            policy: fixed_window
+            limit: 50
+            interval: '1 day'
+
+when@test:
+    services:
+        # Fresh counters for every kernel, so tests don't share them through the cache.
+        chef_limiter_storage:
+            class: Symfony\Component\RateLimiter\Storage\InMemoryStorage
+    framework:
+        rate_limiter:
+            chef_per_minute:
+                storage_service: chef_limiter_storage
+            chef_per_day:
+                storage_service: chef_limiter_storage

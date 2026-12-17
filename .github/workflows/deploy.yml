@@ -121,7 +121,10 @@ jobs:
           APP_ENV=prod
           APP_SECRET=${{ secrets.APP_SECRET }}
           DATABASE_URL=${{ secrets.DATABASE_URL }}
-          CORS_ALLOW_ORIGIN=^https://pinchapp\.fyi$
+          # The site, and its Vercel previews (they ask the chef from the browser).
+          CORS_ALLOW_ORIGIN=^https://(pinchapp\.fyi|pinch-frontend-[a-z0-9-]+-my-personal-projects11\.vercel\.app)$
+          # The chef (spec 0005). Empty until the secret exists: the chef answers 503, the rest works.
+          GROQ_API_KEY=${{ secrets.GROQ_API_KEY }}
           DEFAULT_URI=https://${DOMAIN}
           # Caddy: public hostname, auto-TLS via Let's Encrypt. See compose.prod.yml.
           SERVER_NAME=${DOMAIN}
