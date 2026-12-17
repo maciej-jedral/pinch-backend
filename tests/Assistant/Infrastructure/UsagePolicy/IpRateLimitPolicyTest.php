@@ -30,23 +30,23 @@ final class IpRateLimitPolicyTest extends TestCase
 
     public function testAllowsTenAMinute(): void
     {
-        $policy = $this->policy(10, 50);
+        $policy = $this->policy(10, 20);
         $caller = new Caller('203.0.113.7');
 
         self::assertSame([...array_fill(0, 10, true), false], self::ask($policy, $caller, 11));
     }
 
-    public function testAllowsFiftyADay(): void
+    public function testAllowsTwentyADay(): void
     {
-        $policy = $this->policy(100, 50);
+        $policy = $this->policy(100, 20);
         $caller = new Caller('203.0.113.7');
 
-        self::assertSame([...array_fill(0, 50, true), false], self::ask($policy, $caller, 51));
+        self::assertSame([...array_fill(0, 20, true), false], self::ask($policy, $caller, 21));
     }
 
     public function testCountsEachCallerApart(): void
     {
-        $policy = $this->policy(1, 50);
+        $policy = $this->policy(1, 20);
 
         self::assertTrue($policy->allow(new Caller('203.0.113.7')));
         self::assertFalse($policy->allow(new Caller('203.0.113.7')));
