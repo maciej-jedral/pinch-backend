@@ -38,9 +38,10 @@ Only `main` may deploy to the `production` environment (deployment-branch policy
 - **Rotate the deploy key**: `ssh-keygen -t ed25519 -f ~/.ssh/pinch-deploy` → public half into `terraform.tfvars` (`deploy_ssh_public_key`) → `./tf plan`/`apply` (replaces the instance) → `gh secret set DEPLOY_SSH_KEY --env production < ~/.ssh/pinch-deploy` → update `KNOWN_HOSTS` → re-run the workflow.
 - **Certificate**: `echo | openssl s_client -connect api.pinchapp.fyi:443 -servername api.pinchapp.fyi 2>/dev/null | openssl x509 -noout -dates`. Renewal is automatic (Caddy, ~30 days before expiry); certs live in the `caddy_data` volume on the VM.
 - **GHCR**: the deploy job logs in with the job token before `pull` and logs out after, so a private package works. Flip it public (GitHub → Packages → pinch-backend → settings) only if anonymous pulls are wanted.
-- **Migrations** run on every deploy (`--allow-no-migration` while `migrations/` is empty). The image carries a compiled `.env.local.php` (`composer dump-env prod`); real env vars still win.
-- **Test DB**: `composer test` = `doctrine:database:create --env=test --if-not-exists` + PHPUnit. The root compose passes no `APP_ENV` to the container (Symfony reads `/app/.env*` itself), which is what lets PHPUnit force `test`.
+- **Migrations** run on every deploy; they are hand-written and are the only source of the schema. The image carries a compiled `.env.local.php` (`composer dump-env prod`); real env vars still win.
+- **Import the Meals** (once, into a database with no Foods or Meals; it refuses otherwise and imports nothing from a bad file): `ssh -i ~/.ssh/pinch-aws ubuntu@63.182.98.240 'cd /opt/pinch && docker compose exec backend bin/console app:import-meals data/meals.json'`, then `curl https://api.pinchapp.fyi/api/meals`.
+- **Test DB**: `composer test` = `doctrine:database:create --env=test --if-not-exists` + `doctrine:migrations:migrate --env=test` + PHPUnit. The root compose passes no `APP_ENV` to the container (Symfony reads `/app/.env*` itself), which is what lets PHPUnit force `test`.
 
 ## Status
 
-Live at `https://api.pinchapp.fyi`. Phase 1 scaffold: a single `GET /api/hello` endpoint proving the stack is wired end-to-end (Symfony → Postgres, and reachable from the Next.js frontend). No auth or real API design yet — that's Phase 2; see `AGENTS.md` in the meta-repo.
+Live at `https://api.pinchapp.fyi`. A read-only cookbook API: `GET /api/meals` and `GET /api/meals/{id}` (Meals with their nutrition per serving), filled once from `data/meals.json` by `app:import-meals`. `GET /api/hello` (database check) and `GET /api/health` remain. No auth yet.

@@ -1,0 +1,2409 @@
+{
+  "foods": [
+    {
+      "name": "Apple",
+      "unit": "g",
+      "per100": {
+        "energy": 52,
+        "protein": 0.3,
+        "carbohydrate": 14,
+        "sugar": 10,
+        "fat": 0.2,
+        "fibre": 2.4
+      },
+      "measures": [
+        {
+          "name": "apple",
+          "amount": 180
+        }
+      ]
+    },
+    {
+      "name": "Avocado",
+      "unit": "g",
+      "per100": {
+        "energy": 160,
+        "protein": 2,
+        "carbohydrate": 8.5,
+        "sugar": 0.7,
+        "fat": 14.7,
+        "fibre": 6.7
+      },
+      "measures": [
+        {
+          "name": "avocado",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "name": "Bacon",
+      "unit": "g",
+      "per100": {
+        "energy": 417,
+        "protein": 13,
+        "carbohydrate": 1.4,
+        "sugar": 0,
+        "fat": 40,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "rasher",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "name": "Banana",
+      "unit": "g",
+      "per100": {
+        "energy": 89,
+        "protein": 1.1,
+        "carbohydrate": 23,
+        "sugar": 12,
+        "fat": 0.3,
+        "fibre": 2.6
+      },
+      "measures": [
+        {
+          "name": "banana",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "name": "Basil",
+      "unit": "g",
+      "per100": {
+        "energy": 23,
+        "protein": 3.2,
+        "carbohydrate": 2.7,
+        "sugar": 0.3,
+        "fat": 0.6,
+        "fibre": 1.6
+      },
+      "measures": [
+        {
+          "name": "handful",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "Beef mince",
+      "unit": "g",
+      "per100": {
+        "energy": 250,
+        "protein": 17,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 20,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Bell pepper",
+      "unit": "g",
+      "per100": {
+        "energy": 31,
+        "protein": 1,
+        "carbohydrate": 6,
+        "sugar": 4.2,
+        "fat": 0.3,
+        "fibre": 2.1
+      },
+      "measures": [
+        {
+          "name": "pepper",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "name": "Black beans",
+      "unit": "g",
+      "per100": {
+        "energy": 91,
+        "protein": 6,
+        "carbohydrate": 16,
+        "sugar": 0.3,
+        "fat": 0.3,
+        "fibre": 6
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "name": "Blueberries",
+      "unit": "g",
+      "per100": {
+        "energy": 57,
+        "protein": 0.7,
+        "carbohydrate": 14,
+        "sugar": 10,
+        "fat": 0.3,
+        "fibre": 2.4
+      },
+      "measures": []
+    },
+    {
+      "name": "Bread",
+      "unit": "g",
+      "per100": {
+        "energy": 265,
+        "protein": 9,
+        "carbohydrate": 49,
+        "sugar": 5,
+        "fat": 3.2,
+        "fibre": 2.7
+      },
+      "measures": [
+        {
+          "name": "slice",
+          "amount": 35
+        }
+      ]
+    },
+    {
+      "name": "Broccoli",
+      "unit": "g",
+      "per100": {
+        "energy": 34,
+        "protein": 2.8,
+        "carbohydrate": 7,
+        "sugar": 1.7,
+        "fat": 0.4,
+        "fibre": 2.6
+      },
+      "measures": [
+        {
+          "name": "head",
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "name": "Butter",
+      "unit": "g",
+      "per100": {
+        "energy": 717,
+        "protein": 0.9,
+        "carbohydrate": 0.1,
+        "sugar": 0.1,
+        "fat": 81,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "name": "Canned tomatoes",
+      "unit": "g",
+      "per100": {
+        "energy": 21,
+        "protein": 1.2,
+        "carbohydrate": 3.5,
+        "sugar": 3,
+        "fat": 0.2,
+        "fibre": 1
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 400
+        }
+      ]
+    },
+    {
+      "name": "Carrot",
+      "unit": "g",
+      "per100": {
+        "energy": 41,
+        "protein": 0.9,
+        "carbohydrate": 10,
+        "sugar": 4.7,
+        "fat": 0.2,
+        "fibre": 2.8
+      },
+      "measures": [
+        {
+          "name": "carrot",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "name": "Celery",
+      "unit": "g",
+      "per100": {
+        "energy": 16,
+        "protein": 0.7,
+        "carbohydrate": 3,
+        "sugar": 1.3,
+        "fat": 0.2,
+        "fibre": 1.6
+      },
+      "measures": [
+        {
+          "name": "stalk",
+          "amount": 40
+        }
+      ]
+    },
+    {
+      "name": "Cheddar",
+      "unit": "g",
+      "per100": {
+        "energy": 403,
+        "protein": 25,
+        "carbohydrate": 1.3,
+        "sugar": 0.5,
+        "fat": 33,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Cherry tomatoes",
+      "unit": "g",
+      "per100": {
+        "energy": 18,
+        "protein": 0.9,
+        "carbohydrate": 3.9,
+        "sugar": 2.6,
+        "fat": 0.2,
+        "fibre": 1.2
+      },
+      "measures": [
+        {
+          "name": "handful",
+          "amount": 80
+        }
+      ]
+    },
+    {
+      "name": "Chicken breast",
+      "unit": "g",
+      "per100": {
+        "energy": 120,
+        "protein": 22.5,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 2.6,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Chickpeas",
+      "unit": "g",
+      "per100": {
+        "energy": 139,
+        "protein": 7,
+        "carbohydrate": 22,
+        "sugar": 0.8,
+        "fat": 2.6,
+        "fibre": 6.4
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "name": "Chorizo",
+      "unit": "g",
+      "per100": {
+        "energy": 455,
+        "protein": 24,
+        "carbohydrate": 2,
+        "sugar": 1,
+        "fat": 38,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Cinnamon",
+      "unit": "g",
+      "per100": {
+        "energy": 247,
+        "protein": 4,
+        "carbohydrate": 81,
+        "sugar": 2.2,
+        "fat": 1.2,
+        "fibre": 53
+      },
+      "measures": [
+        {
+          "name": "tsp",
+          "amount": 2.5
+        }
+      ]
+    },
+    {
+      "name": "Coconut milk",
+      "unit": "ml",
+      "per100": {
+        "energy": 197,
+        "protein": 2,
+        "carbohydrate": 2.8,
+        "sugar": 2,
+        "fat": 21,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 400
+        }
+      ]
+    },
+    {
+      "name": "Cream",
+      "unit": "ml",
+      "per100": {
+        "energy": 340,
+        "protein": 2,
+        "carbohydrate": 2.8,
+        "sugar": 2.8,
+        "fat": 36,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Cucumber",
+      "unit": "g",
+      "per100": {
+        "energy": 15,
+        "protein": 0.7,
+        "carbohydrate": 3.6,
+        "sugar": 1.7,
+        "fat": 0.1,
+        "fibre": 0.5
+      },
+      "measures": [
+        {
+          "name": "cucumber",
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "name": "Curry paste",
+      "unit": "g",
+      "per100": {
+        "energy": 130,
+        "protein": 2.5,
+        "carbohydrate": 12,
+        "sugar": 6,
+        "fat": 8,
+        "fibre": 3
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "name": "Egg",
+      "unit": "g",
+      "per100": {
+        "energy": 143,
+        "protein": 13,
+        "carbohydrate": 0.7,
+        "sugar": 0.4,
+        "fat": 9.5,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "egg",
+          "amount": 50
+        }
+      ]
+    },
+    {
+      "name": "Egg noodles",
+      "unit": "g",
+      "per100": {
+        "energy": 384,
+        "protein": 14,
+        "carbohydrate": 71,
+        "sugar": 2,
+        "fat": 4.4,
+        "fibre": 3.3
+      },
+      "measures": []
+    },
+    {
+      "name": "Feta",
+      "unit": "g",
+      "per100": {
+        "energy": 264,
+        "protein": 14,
+        "carbohydrate": 4,
+        "sugar": 4,
+        "fat": 21,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Flour",
+      "unit": "g",
+      "per100": {
+        "energy": 364,
+        "protein": 10,
+        "carbohydrate": 76,
+        "sugar": 0.3,
+        "fat": 1,
+        "fibre": 2.7
+      },
+      "measures": [
+        {
+          "name": "cup",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "name": "Frozen peas",
+      "unit": "g",
+      "per100": {
+        "energy": 81,
+        "protein": 5.4,
+        "carbohydrate": 14,
+        "sugar": 5.7,
+        "fat": 0.4,
+        "fibre": 5.1
+      },
+      "measures": [
+        {
+          "name": "cup",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "name": "Garlic",
+      "unit": "g",
+      "per100": {
+        "energy": 149,
+        "protein": 6.4,
+        "carbohydrate": 33,
+        "sugar": 1,
+        "fat": 0.5,
+        "fibre": 2.1
+      },
+      "measures": [
+        {
+          "name": "clove",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Ginger",
+      "unit": "g",
+      "per100": {
+        "energy": 80,
+        "protein": 1.8,
+        "carbohydrate": 18,
+        "sugar": 1.7,
+        "fat": 0.8,
+        "fibre": 2
+      },
+      "measures": [
+        {
+          "name": "piece",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "name": "Greek yogurt",
+      "unit": "g",
+      "per100": {
+        "energy": 97,
+        "protein": 9,
+        "carbohydrate": 3.6,
+        "sugar": 3.6,
+        "fat": 5,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Guanciale",
+      "unit": "g",
+      "per100": {
+        "energy": 655,
+        "protein": 9,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 69,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Honey",
+      "unit": "g",
+      "per100": {
+        "energy": 304,
+        "protein": 0.3,
+        "carbohydrate": 82,
+        "sugar": 82,
+        "fat": 0,
+        "fibre": 0.2
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 21
+        }
+      ]
+    },
+    {
+      "name": "Kalamata olives",
+      "unit": "g",
+      "per100": {
+        "energy": 239,
+        "protein": 1.6,
+        "carbohydrate": 6,
+        "sugar": 0,
+        "fat": 23,
+        "fibre": 3.3
+      },
+      "measures": []
+    },
+    {
+      "name": "Kidney beans",
+      "unit": "g",
+      "per100": {
+        "energy": 100,
+        "protein": 7,
+        "carbohydrate": 14,
+        "sugar": 1.5,
+        "fat": 0.5,
+        "fibre": 6
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "name": "Lemon",
+      "unit": "g",
+      "per100": {
+        "energy": 29,
+        "protein": 1.1,
+        "carbohydrate": 9.3,
+        "sugar": 2.5,
+        "fat": 0.3,
+        "fibre": 2.8
+      },
+      "measures": [
+        {
+          "name": "lemon",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "name": "Lime",
+      "unit": "g",
+      "per100": {
+        "energy": 30,
+        "protein": 0.7,
+        "carbohydrate": 10.5,
+        "sugar": 1.7,
+        "fat": 0.2,
+        "fibre": 2.8
+      },
+      "measures": [
+        {
+          "name": "lime",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "name": "Mayonnaise",
+      "unit": "g",
+      "per100": {
+        "energy": 680,
+        "protein": 1,
+        "carbohydrate": 0.6,
+        "sugar": 0.6,
+        "fat": 75,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "name": "Milk",
+      "unit": "ml",
+      "per100": {
+        "energy": 64,
+        "protein": 3.4,
+        "carbohydrate": 4.8,
+        "sugar": 4.8,
+        "fat": 3.6,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "cup",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "name": "Mozzarella",
+      "unit": "g",
+      "per100": {
+        "energy": 280,
+        "protein": 22,
+        "carbohydrate": 2.2,
+        "sugar": 1,
+        "fat": 21,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "ball",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "name": "Mushrooms",
+      "unit": "g",
+      "per100": {
+        "energy": 22,
+        "protein": 3.1,
+        "carbohydrate": 3.3,
+        "sugar": 2,
+        "fat": 0.3,
+        "fibre": 1
+      },
+      "measures": []
+    },
+    {
+      "name": "Oats",
+      "unit": "g",
+      "per100": {
+        "energy": 379,
+        "protein": 13,
+        "carbohydrate": 68,
+        "sugar": 1,
+        "fat": 6.5,
+        "fibre": 10
+      },
+      "measures": []
+    },
+    {
+      "name": "Olive oil",
+      "unit": "ml",
+      "per100": {
+        "energy": 824,
+        "protein": 0,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 92,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "name": "Onion",
+      "unit": "g",
+      "per100": {
+        "energy": 40,
+        "protein": 1.1,
+        "carbohydrate": 9.3,
+        "sugar": 4.2,
+        "fat": 0.1,
+        "fibre": 1.7
+      },
+      "measures": [
+        {
+          "name": "onion",
+          "amount": 110
+        }
+      ]
+    },
+    {
+      "name": "Parmesan",
+      "unit": "g",
+      "per100": {
+        "energy": 431,
+        "protein": 38,
+        "carbohydrate": 4,
+        "sugar": 0.9,
+        "fat": 29,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Peanut butter",
+      "unit": "g",
+      "per100": {
+        "energy": 588,
+        "protein": 25,
+        "carbohydrate": 20,
+        "sugar": 9,
+        "fat": 50,
+        "fibre": 6
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "name": "Pecorino",
+      "unit": "g",
+      "per100": {
+        "energy": 387,
+        "protein": 26,
+        "carbohydrate": 3.6,
+        "sugar": 0,
+        "fat": 32,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "name": "Penne",
+      "unit": "g",
+      "per100": {
+        "energy": 359,
+        "protein": 13,
+        "carbohydrate": 71,
+        "sugar": 3.5,
+        "fat": 1.5,
+        "fibre": 3
+      },
+      "measures": []
+    },
+    {
+      "name": "Pesto",
+      "unit": "g",
+      "per100": {
+        "energy": 450,
+        "protein": 5,
+        "carbohydrate": 6,
+        "sugar": 3,
+        "fat": 45,
+        "fibre": 1.5
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "name": "Potato",
+      "unit": "g",
+      "per100": {
+        "energy": 77,
+        "protein": 2,
+        "carbohydrate": 17,
+        "sugar": 0.8,
+        "fat": 0.1,
+        "fibre": 2.2
+      },
+      "measures": [
+        {
+          "name": "potato",
+          "amount": 170
+        }
+      ]
+    },
+    {
+      "name": "Prawns",
+      "unit": "g",
+      "per100": {
+        "energy": 99,
+        "protein": 24,
+        "carbohydrate": 0.2,
+        "sugar": 0,
+        "fat": 0.3,
+        "fibre": 0
+      },
+      "measures": []
+    },
+    {
+      "name": "Quinoa",
+      "unit": "g",
+      "per100": {
+        "energy": 368,
+        "protein": 14,
+        "carbohydrate": 64,
+        "sugar": 0,
+        "fat": 6,
+        "fibre": 7
+      },
+      "measures": []
+    },
+    {
+      "name": "Red lentils",
+      "unit": "g",
+      "per100": {
+        "energy": 358,
+        "protein": 24,
+        "carbohydrate": 60,
+        "sugar": 2,
+        "fat": 1.1,
+        "fibre": 11
+      },
+      "measures": []
+    },
+    {
+      "name": "Rice",
+      "unit": "g",
+      "per100": {
+        "energy": 360,
+        "protein": 7,
+        "carbohydrate": 79,
+        "sugar": 0.1,
+        "fat": 0.6,
+        "fibre": 1.3
+      },
+      "measures": []
+    },
+    {
+      "name": "Romaine lettuce",
+      "unit": "g",
+      "per100": {
+        "energy": 17,
+        "protein": 1.2,
+        "carbohydrate": 3.3,
+        "sugar": 1.2,
+        "fat": 0.3,
+        "fibre": 2.1
+      },
+      "measures": [
+        {
+          "name": "head",
+          "amount": 300
+        }
+      ]
+    },
+    {
+      "name": "Salmon",
+      "unit": "g",
+      "per100": {
+        "energy": 208,
+        "protein": 20,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 13,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "fillet",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "name": "Soy sauce",
+      "unit": "ml",
+      "per100": {
+        "energy": 53,
+        "protein": 8,
+        "carbohydrate": 4.9,
+        "sugar": 0.4,
+        "fat": 0.6,
+        "fibre": 0.8
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "name": "Spaghetti",
+      "unit": "g",
+      "per100": {
+        "energy": 359,
+        "protein": 13,
+        "carbohydrate": 71,
+        "sugar": 3.5,
+        "fat": 1.5,
+        "fibre": 3
+      },
+      "measures": []
+    },
+    {
+      "name": "Spinach",
+      "unit": "g",
+      "per100": {
+        "energy": 23,
+        "protein": 2.9,
+        "carbohydrate": 3.6,
+        "sugar": 0.4,
+        "fat": 0.4,
+        "fibre": 2.2
+      },
+      "measures": [
+        {
+          "name": "handful",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "name": "Sugar",
+      "unit": "g",
+      "per100": {
+        "energy": 387,
+        "protein": 0,
+        "carbohydrate": 100,
+        "sugar": 100,
+        "fat": 0,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "tbsp",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "name": "Sweet potato",
+      "unit": "g",
+      "per100": {
+        "energy": 86,
+        "protein": 1.6,
+        "carbohydrate": 20,
+        "sugar": 4.2,
+        "fat": 0.1,
+        "fibre": 3
+      },
+      "measures": [
+        {
+          "name": "potato",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "name": "Tofu",
+      "unit": "g",
+      "per100": {
+        "energy": 144,
+        "protein": 15,
+        "carbohydrate": 3,
+        "sugar": 0.6,
+        "fat": 8.7,
+        "fibre": 2.3
+      },
+      "measures": []
+    },
+    {
+      "name": "Tortilla",
+      "unit": "g",
+      "per100": {
+        "energy": 310,
+        "protein": 8,
+        "carbohydrate": 52,
+        "sugar": 3,
+        "fat": 7.5,
+        "fibre": 3
+      },
+      "measures": [
+        {
+          "name": "tortilla",
+          "amount": 60
+        }
+      ]
+    },
+    {
+      "name": "Tuna",
+      "unit": "g",
+      "per100": {
+        "energy": 116,
+        "protein": 26,
+        "carbohydrate": 0,
+        "sugar": 0,
+        "fat": 0.8,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "can",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "name": "Vegetable stock",
+      "unit": "ml",
+      "per100": {
+        "energy": 5,
+        "protein": 0.2,
+        "carbohydrate": 0.6,
+        "sugar": 0.3,
+        "fat": 0.2,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "cup",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "name": "White wine",
+      "unit": "ml",
+      "per100": {
+        "energy": 82,
+        "protein": 0.1,
+        "carbohydrate": 2.6,
+        "sugar": 1,
+        "fat": 0,
+        "fibre": 0
+      },
+      "measures": [
+        {
+          "name": "glass",
+          "amount": 150
+        }
+      ]
+    }
+  ],
+  "meals": [
+    {
+      "name": "Spaghetti carbonara",
+      "yield": 2,
+      "preparation": [
+        "Crisp the guanciale in a dry pan.",
+        "Boil the spaghetti in salted water.",
+        "Whisk the eggs with the pecorino.",
+        "Off the heat, toss the pasta with the guanciale, then the egg mix and a splash of pasta water."
+      ],
+      "ingredients": [
+        {
+          "food": "Spaghetti",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Guanciale",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "food": "Egg",
+          "amount": 3,
+          "unit": "egg"
+        },
+        {
+          "food": "Pecorino",
+          "amount": 10,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Overnight oats",
+      "yield": 1,
+      "preparation": [
+        "Mix the oats and milk.",
+        "Leave in the fridge overnight.",
+        "Slice the banana on top."
+      ],
+      "ingredients": [
+        {
+          "food": "Oats",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "food": "Milk",
+          "amount": 1,
+          "unit": "cup"
+        },
+        {
+          "food": "Banana",
+          "amount": 1,
+          "unit": "banana"
+        }
+      ]
+    },
+    {
+      "name": "Chicken & tomato rice",
+      "yield": 3,
+      "preparation": [
+        "Fry the onion and garlic in the oil.",
+        "Brown the chicken.",
+        "Add the rice, tomatoes and 400 ml water.",
+        "Simmer 20 minutes."
+      ],
+      "ingredients": [
+        {
+          "food": "Chicken breast",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "food": "Rice",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Garlic",
+          "amount": 3,
+          "unit": "clove"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        }
+      ]
+    },
+    {
+      "name": "Tomato & garlic pasta",
+      "yield": 2,
+      "preparation": [
+        "Slowly cook the garlic in the oil.",
+        "Add the tomatoes and reduce 15 minutes.",
+        "Toss with the spaghetti."
+      ],
+      "ingredients": [
+        {
+          "food": "Spaghetti",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Garlic",
+          "amount": 4,
+          "unit": "clove"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 3,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Banana oat pancakes",
+      "yield": 2,
+      "preparation": [
+        "Blend everything.",
+        "Rest 5 minutes.",
+        "Fry small pancakes in a little oil."
+      ],
+      "ingredients": [
+        {
+          "food": "Banana",
+          "amount": 2,
+          "unit": "banana"
+        },
+        {
+          "food": "Egg",
+          "amount": 2,
+          "unit": "egg"
+        },
+        {
+          "food": "Oats",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Avocado toast with a fried egg",
+      "yield": 1,
+      "preparation": [
+        "Toast the bread.",
+        "Mash the avocado with the lemon juice and a pinch of salt.",
+        "Fry the egg in the oil.",
+        "Spread the avocado on the toast and top with the egg."
+      ],
+      "ingredients": [
+        {
+          "food": "Bread",
+          "amount": 2,
+          "unit": "slice"
+        },
+        {
+          "food": "Avocado",
+          "amount": 0.5,
+          "unit": "avocado"
+        },
+        {
+          "food": "Egg",
+          "amount": 1,
+          "unit": "egg"
+        },
+        {
+          "food": "Lemon",
+          "amount": 0.25,
+          "unit": "lemon"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Greek yogurt with honey & blueberries",
+      "yield": 1,
+      "preparation": [
+        "Spoon the yogurt into a bowl.",
+        "Top with the blueberries and honey."
+      ],
+      "ingredients": [
+        {
+          "food": "Greek yogurt",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Honey",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Blueberries",
+          "amount": 75,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "name": "Apple cinnamon porridge",
+      "yield": 1,
+      "preparation": [
+        "Grate the apple.",
+        "Simmer the oats, milk, apple and cinnamon for 5 minutes, stirring.",
+        "Drizzle with honey."
+      ],
+      "ingredients": [
+        {
+          "food": "Oats",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "food": "Milk",
+          "amount": 1,
+          "unit": "cup"
+        },
+        {
+          "food": "Apple",
+          "amount": 1,
+          "unit": "apple"
+        },
+        {
+          "food": "Cinnamon",
+          "amount": 1,
+          "unit": "tsp"
+        },
+        {
+          "food": "Honey",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Peanut butter & banana toast",
+      "yield": 1,
+      "preparation": [
+        "Toast the bread.",
+        "Spread with the peanut butter.",
+        "Slice the banana on top and dust with cinnamon."
+      ],
+      "ingredients": [
+        {
+          "food": "Bread",
+          "amount": 2,
+          "unit": "slice"
+        },
+        {
+          "food": "Peanut butter",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Banana",
+          "amount": 1,
+          "unit": "banana"
+        },
+        {
+          "food": "Cinnamon",
+          "amount": 0.5,
+          "unit": "tsp"
+        }
+      ]
+    },
+    {
+      "name": "Classic pancakes",
+      "yield": 4,
+      "preparation": [
+        "Melt the butter.",
+        "Whisk the flour, sugar, eggs and milk into a smooth batter, then stir in the butter.",
+        "Rest the batter 10 minutes.",
+        "Fry thin pancakes in a hot pan, about a minute a side."
+      ],
+      "ingredients": [
+        {
+          "food": "Flour",
+          "amount": 1,
+          "unit": "cup"
+        },
+        {
+          "food": "Milk",
+          "amount": 1.25,
+          "unit": "cup"
+        },
+        {
+          "food": "Egg",
+          "amount": 2,
+          "unit": "egg"
+        },
+        {
+          "food": "Butter",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Sugar",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Shakshuka",
+      "yield": 2,
+      "preparation": [
+        "Soften the onion and pepper in the oil, 8 minutes.",
+        "Add the garlic, then the tomatoes; simmer 10 minutes.",
+        "Make four wells and crack in the eggs.",
+        "Cover and cook until the whites set, about 6 minutes.",
+        "Crumble over the feta and serve with the bread."
+      ],
+      "ingredients": [
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Bell pepper",
+          "amount": 1,
+          "unit": "pepper"
+        },
+        {
+          "food": "Garlic",
+          "amount": 2,
+          "unit": "clove"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Egg",
+          "amount": 4,
+          "unit": "egg"
+        },
+        {
+          "food": "Feta",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "food": "Bread",
+          "amount": 2,
+          "unit": "slice"
+        }
+      ]
+    },
+    {
+      "name": "Red lentil & coconut soup",
+      "yield": 4,
+      "preparation": [
+        "Soften the onion and carrot in the oil, 8 minutes.",
+        "Add the garlic, ginger and curry paste; cook 1 minute.",
+        "Add the lentils, coconut milk and stock; simmer 20 minutes.",
+        "Blend until smooth, or leave it chunky.",
+        "Stir in the spinach until wilted and finish with the lime juice."
+      ],
+      "ingredients": [
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Carrot",
+          "amount": 2,
+          "unit": "carrot"
+        },
+        {
+          "food": "Garlic",
+          "amount": 3,
+          "unit": "clove"
+        },
+        {
+          "food": "Ginger",
+          "amount": 1,
+          "unit": "piece"
+        },
+        {
+          "food": "Curry paste",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Red lentils",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "food": "Coconut milk",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Vegetable stock",
+          "amount": 4,
+          "unit": "cup"
+        },
+        {
+          "food": "Spinach",
+          "amount": 2,
+          "unit": "handful"
+        },
+        {
+          "food": "Lime",
+          "amount": 1,
+          "unit": "lime"
+        }
+      ]
+    },
+    {
+      "name": "Chickpea & spinach curry",
+      "yield": 3,
+      "preparation": [
+        "Put the rice on to cook.",
+        "Soften the onion in the oil, then add the garlic, ginger and curry paste.",
+        "Add the chickpeas, tomatoes and coconut milk; simmer 15 minutes.",
+        "Stir in the spinach and serve over the rice."
+      ],
+      "ingredients": [
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Garlic",
+          "amount": 3,
+          "unit": "clove"
+        },
+        {
+          "food": "Ginger",
+          "amount": 1,
+          "unit": "piece"
+        },
+        {
+          "food": "Curry paste",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Chickpeas",
+          "amount": 2,
+          "unit": "can"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Coconut milk",
+          "amount": 0.5,
+          "unit": "can"
+        },
+        {
+          "food": "Spinach",
+          "amount": 3,
+          "unit": "handful"
+        },
+        {
+          "food": "Rice",
+          "amount": 225,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "name": "Greek salad",
+      "yield": 2,
+      "preparation": [
+        "Chop the cucumber, halve the tomatoes and slice the onion thinly.",
+        "Toss with the olives, oil and lemon juice.",
+        "Lay the feta on top in one piece."
+      ],
+      "ingredients": [
+        {
+          "food": "Cucumber",
+          "amount": 1,
+          "unit": "cucumber"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "amount": 2,
+          "unit": "handful"
+        },
+        {
+          "food": "Onion",
+          "amount": 0.5,
+          "unit": "onion"
+        },
+        {
+          "food": "Kalamata olives",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "food": "Feta",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Lemon",
+          "amount": 0.5,
+          "unit": "lemon"
+        }
+      ]
+    },
+    {
+      "name": "Caprese salad",
+      "yield": 2,
+      "preparation": [
+        "Tear the mozzarella and halve the tomatoes.",
+        "Arrange on a plate with the basil.",
+        "Drizzle with the oil and season."
+      ],
+      "ingredients": [
+        {
+          "food": "Mozzarella",
+          "amount": 1,
+          "unit": "ball"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "amount": 3,
+          "unit": "handful"
+        },
+        {
+          "food": "Basil",
+          "amount": 1,
+          "unit": "handful"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Chicken Caesar salad",
+      "yield": 2,
+      "preparation": [
+        "Cube the bread, toss with half the oil and bake at 200 °C for 8 minutes.",
+        "Fry the chicken in the rest of the oil, 6 minutes a side, then slice.",
+        "Whisk the mayonnaise, lemon juice, grated garlic and half the parmesan.",
+        "Toss the lettuce with the dressing, then top with the chicken, croutons and remaining parmesan."
+      ],
+      "ingredients": [
+        {
+          "food": "Chicken breast",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "food": "Romaine lettuce",
+          "amount": 1,
+          "unit": "head"
+        },
+        {
+          "food": "Bread",
+          "amount": 2,
+          "unit": "slice"
+        },
+        {
+          "food": "Parmesan",
+          "amount": 6,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Mayonnaise",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Lemon",
+          "amount": 0.5,
+          "unit": "lemon"
+        },
+        {
+          "food": "Garlic",
+          "amount": 1,
+          "unit": "clove"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 2,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Tuna mayo sandwich",
+      "yield": 1,
+      "preparation": [
+        "Drain the tuna and mix with the mayonnaise.",
+        "Fill the bread with the tuna and lettuce."
+      ],
+      "ingredients": [
+        {
+          "food": "Bread",
+          "amount": 2,
+          "unit": "slice"
+        },
+        {
+          "food": "Tuna",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Mayonnaise",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Romaine lettuce",
+          "amount": 30,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "name": "Pesto pasta with cherry tomatoes",
+      "yield": 2,
+      "preparation": [
+        "Boil the penne.",
+        "Halve the tomatoes.",
+        "Toss the drained pasta with the pesto, tomatoes and a splash of pasta water.",
+        "Top with the parmesan."
+      ],
+      "ingredients": [
+        {
+          "food": "Penne",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Pesto",
+          "amount": 4,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "amount": 1,
+          "unit": "handful"
+        },
+        {
+          "food": "Parmesan",
+          "amount": 4,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Creamy pea, bacon & parmesan penne",
+      "yield": 2,
+      "preparation": [
+        "Boil the penne, adding the peas for the last 2 minutes.",
+        "Crisp the chopped bacon, then add the garlic for 30 seconds.",
+        "Pour in the cream and half the parmesan; bubble 1 minute.",
+        "Toss with the pasta and peas, then top with the remaining parmesan."
+      ],
+      "ingredients": [
+        {
+          "food": "Penne",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Bacon",
+          "amount": 4,
+          "unit": "rasher"
+        },
+        {
+          "food": "Frozen peas",
+          "amount": 1,
+          "unit": "cup"
+        },
+        {
+          "food": "Garlic",
+          "amount": 1,
+          "unit": "clove"
+        },
+        {
+          "food": "Cream",
+          "amount": 100,
+          "unit": "ml"
+        },
+        {
+          "food": "Parmesan",
+          "amount": 6,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Mushroom risotto",
+      "yield": 3,
+      "preparation": [
+        "Fry the mushrooms in half the butter until golden; set aside.",
+        "Soften the onion and garlic in the rest of the butter.",
+        "Add the rice and stir 1 minute, then the wine until absorbed.",
+        "Add the hot stock a ladle at a time, stirring, about 18 minutes.",
+        "Stir in the mushrooms and parmesan; rest 2 minutes."
+      ],
+      "ingredients": [
+        {
+          "food": "Butter",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Garlic",
+          "amount": 2,
+          "unit": "clove"
+        },
+        {
+          "food": "Mushrooms",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "food": "Rice",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "food": "White wine",
+          "amount": 1,
+          "unit": "glass"
+        },
+        {
+          "food": "Vegetable stock",
+          "amount": 4,
+          "unit": "cup"
+        },
+        {
+          "food": "Parmesan",
+          "amount": 8,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Salmon with potatoes & broccoli",
+      "yield": 2,
+      "preparation": [
+        "Boil the potatoes, 15 minutes.",
+        "Steam the broccoli over them for the last 5 minutes.",
+        "Pan-fry the salmon skin-side down, 4 minutes, then 2 on the other side.",
+        "Toss the potatoes with the butter and serve with the lemon."
+      ],
+      "ingredients": [
+        {
+          "food": "Salmon",
+          "amount": 2,
+          "unit": "fillet"
+        },
+        {
+          "food": "Potato",
+          "amount": 3,
+          "unit": "potato"
+        },
+        {
+          "food": "Broccoli",
+          "amount": 1,
+          "unit": "head"
+        },
+        {
+          "food": "Butter",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Lemon",
+          "amount": 0.5,
+          "unit": "lemon"
+        }
+      ]
+    },
+    {
+      "name": "Garlic butter prawns with rice",
+      "yield": 2,
+      "preparation": [
+        "Cook the rice.",
+        "Melt the butter and fry the sliced garlic until fragrant.",
+        "Add the prawns and cook until pink, about 3 minutes.",
+        "Squeeze over the lemon and serve on the rice."
+      ],
+      "ingredients": [
+        {
+          "food": "Rice",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "food": "Prawns",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "food": "Butter",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Garlic",
+          "amount": 4,
+          "unit": "clove"
+        },
+        {
+          "food": "Lemon",
+          "amount": 0.5,
+          "unit": "lemon"
+        }
+      ]
+    },
+    {
+      "name": "Vegetable fried rice",
+      "yield": 2,
+      "preparation": [
+        "Cook the rice and let it cool; day-old rice is best.",
+        "Stir-fry the onion, carrot and garlic in the oil, 3 minutes.",
+        "Push aside, scramble the eggs, then add the rice and peas.",
+        "Season with the soy sauce and toss until hot."
+      ],
+      "ingredients": [
+        {
+          "food": "Rice",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Egg",
+          "amount": 2,
+          "unit": "egg"
+        },
+        {
+          "food": "Frozen peas",
+          "amount": 0.5,
+          "unit": "cup"
+        },
+        {
+          "food": "Carrot",
+          "amount": 1,
+          "unit": "carrot"
+        },
+        {
+          "food": "Onion",
+          "amount": 0.5,
+          "unit": "onion"
+        },
+        {
+          "food": "Garlic",
+          "amount": 2,
+          "unit": "clove"
+        },
+        {
+          "food": "Soy sauce",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Crispy tofu, broccoli & peanut noodle stir-fry",
+      "yield": 2,
+      "preparation": [
+        "Press and cube the tofu; fry in the oil until crisp, then set aside.",
+        "Cook the noodles.",
+        "Whisk the soy sauce, peanut butter, lime juice and 3 tbsp water.",
+        "Stir-fry the broccoli, pepper and carrot with the garlic and ginger, 4 minutes.",
+        "Add the noodles, tofu and sauce; toss until glossy."
+      ],
+      "ingredients": [
+        {
+          "food": "Tofu",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "food": "Egg noodles",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "food": "Broccoli",
+          "amount": 0.5,
+          "unit": "head"
+        },
+        {
+          "food": "Bell pepper",
+          "amount": 1,
+          "unit": "pepper"
+        },
+        {
+          "food": "Carrot",
+          "amount": 1,
+          "unit": "carrot"
+        },
+        {
+          "food": "Garlic",
+          "amount": 2,
+          "unit": "clove"
+        },
+        {
+          "food": "Ginger",
+          "amount": 1,
+          "unit": "piece"
+        },
+        {
+          "food": "Soy sauce",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Peanut butter",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Lime",
+          "amount": 1,
+          "unit": "lime"
+        }
+      ]
+    },
+    {
+      "name": "Chicken fajitas",
+      "yield": 2,
+      "preparation": [
+        "Slice the chicken, peppers and onion into strips.",
+        "Fry in the oil over high heat, 8 minutes, then squeeze over the lime.",
+        "Warm the tortillas.",
+        "Fill with the chicken and vegetables, yogurt and grated cheddar."
+      ],
+      "ingredients": [
+        {
+          "food": "Chicken breast",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "food": "Bell pepper",
+          "amount": 2,
+          "unit": "pepper"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Tortilla",
+          "amount": 4,
+          "unit": "tortilla"
+        },
+        {
+          "food": "Greek yogurt",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "food": "Cheddar",
+          "amount": 40,
+          "unit": "g"
+        },
+        {
+          "food": "Lime",
+          "amount": 1,
+          "unit": "lime"
+        }
+      ]
+    },
+    {
+      "name": "Chilli con carne",
+      "yield": 4,
+      "preparation": [
+        "Soften the onion, garlic and pepper in the oil.",
+        "Brown the mince.",
+        "Add the tomatoes and beans; simmer 30 minutes.",
+        "Cook the rice.",
+        "Serve the chilli over the rice with grated cheddar."
+      ],
+      "ingredients": [
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Garlic",
+          "amount": 3,
+          "unit": "clove"
+        },
+        {
+          "food": "Bell pepper",
+          "amount": 1,
+          "unit": "pepper"
+        },
+        {
+          "food": "Beef mince",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Kidney beans",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Rice",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "food": "Cheddar",
+          "amount": 60,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "name": "Chorizo & potato hash with fried eggs",
+      "yield": 2,
+      "preparation": [
+        "Dice the potatoes and boil 6 minutes; drain.",
+        "Fry the chorizo until it releases its oil.",
+        "Add the potatoes, onion and pepper; fry until crisp, 12 minutes.",
+        "Fry the eggs in the oil and lay them on top."
+      ],
+      "ingredients": [
+        {
+          "food": "Potato",
+          "amount": 3,
+          "unit": "potato"
+        },
+        {
+          "food": "Chorizo",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Bell pepper",
+          "amount": 1,
+          "unit": "pepper"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Egg",
+          "amount": 4,
+          "unit": "egg"
+        }
+      ]
+    },
+    {
+      "name": "Quinoa, sweet potato & black bean bowl with lime yogurt",
+      "yield": 2,
+      "preparation": [
+        "Cube the sweet potato, toss in the oil and roast at 200 °C for 25 minutes.",
+        "Cook the quinoa.",
+        "Warm the beans.",
+        "Stir half the lime juice into the yogurt.",
+        "Build the bowls: spinach, quinoa, sweet potato, beans, avocado, tomatoes and feta, then the lime yogurt."
+      ],
+      "ingredients": [
+        {
+          "food": "Quinoa",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "food": "Sweet potato",
+          "amount": 1,
+          "unit": "potato"
+        },
+        {
+          "food": "Black beans",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Avocado",
+          "amount": 1,
+          "unit": "avocado"
+        },
+        {
+          "food": "Cherry tomatoes",
+          "amount": 1,
+          "unit": "handful"
+        },
+        {
+          "food": "Spinach",
+          "amount": 2,
+          "unit": "handful"
+        },
+        {
+          "food": "Feta",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "food": "Greek yogurt",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "food": "Lime",
+          "amount": 1,
+          "unit": "lime"
+        },
+        {
+          "food": "Olive oil",
+          "amount": 1,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "name": "Minestrone",
+      "yield": 4,
+      "preparation": [
+        "Soften the onion, carrot and celery in the oil, 10 minutes.",
+        "Add the garlic and diced potato, then the tomatoes and stock; simmer 15 minutes.",
+        "Add the beans and penne; cook until the pasta is tender.",
+        "Stir in the spinach.",
+        "Serve with the parmesan."
+      ],
+      "ingredients": [
+        {
+          "food": "Olive oil",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "food": "Onion",
+          "amount": 1,
+          "unit": "onion"
+        },
+        {
+          "food": "Carrot",
+          "amount": 2,
+          "unit": "carrot"
+        },
+        {
+          "food": "Celery",
+          "amount": 2,
+          "unit": "stalk"
+        },
+        {
+          "food": "Garlic",
+          "amount": 2,
+          "unit": "clove"
+        },
+        {
+          "food": "Potato",
+          "amount": 1,
+          "unit": "potato"
+        },
+        {
+          "food": "Canned tomatoes",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Kidney beans",
+          "amount": 1,
+          "unit": "can"
+        },
+        {
+          "food": "Vegetable stock",
+          "amount": 5,
+          "unit": "cup"
+        },
+        {
+          "food": "Penne",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "food": "Spinach",
+          "amount": 2,
+          "unit": "handful"
+        },
+        {
+          "food": "Parmesan",
+          "amount": 4,
+          "unit": "tbsp"
+        }
+      ]
+    }
+  ]
+}
