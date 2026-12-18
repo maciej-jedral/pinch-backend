@@ -102,4 +102,43 @@ final class DoctrineRepositoriesTest extends DatabaseTestCase
         self::assertSame(['Apple', 'banana'], [$meals[0]->name(), $meals[1]->name()]);
         self::assertSame([$first, $second], [$meals[2]->id(), $meals[3]->id()]);
     }
+
+    public function testListsFoodsByNameIgnoringCaseWithTheirMeasures(): void
+    {
+        $egg = self::food('egg', [143, 13, 0.7, 0.4, 9.5, 0]);
+        $egg->addMeasure(Fixtures::id(), 'egg', 50.0);
+        $apple = self::food('Apple', [52, 0.3, 14, 10, 0.2, 2.4]);
+        $milk = self::food('Milk', [64, 3.4, 4.8, 4.8, 3.6, 0], \App\Nutrition\Domain\Food\Unit::Millilitre);
+        (new DoctrineTransaction(self::entityManager()))->run(function () use ($egg, $apple, $milk): void {
+            foreach ([$egg, $apple, $milk] as $food) {
+                $this->foods->add($food);
+            }
+        });
+        self::entityManager()->clear();
+
+        $foods = $this->foods->all();
+
+        self::assertSame(['Apple', 'egg', 'Milk'], array_map(static fn($food): string => $food->name(), $foods));
+        self::assertSame(['egg'], array_map(static fn($measure): string => $measure->name(), [...$foods[1]->measures()]));
+    }
+
+    public function testFindsAFoodByNameIgnoringCaseAndSurroundingSpaces(): void
+    {
+        $garlic = self::food('Garlic', [149, 6.4, 33, 1, 0.5, 2.1]);
+        (new DoctrineTransaction(self::entityManager()))->run(fn() => $this->foods->add($garlic));
+        self::entityManager()->clear();
+
+        self::assertSame($garlic->id(), $this->foods->byName('  gARLIC ')?->id());
+        self::assertNull($this->foods->byName('Garlic clove'));
+    }
+
+    public function testGetsAFoodById(): void
+    {
+        $garlic = self::food('Garlic', [149, 6.4, 33, 1, 0.5, 2.1]);
+        (new DoctrineTransaction(self::entityManager()))->run(fn() => $this->foods->add($garlic));
+        self::entityManager()->clear();
+
+        self::assertSame('Garlic', $this->foods->get($garlic->id())?->name());
+        self::assertNull($this->foods->get('01930000-0000-7000-8000-ffffffffffff'));
+    }
 }
