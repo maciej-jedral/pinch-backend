@@ -33,7 +33,8 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
           "Egg"), without amounts, brands or pieces ("garlic cloves" is Garlic).
         - unit: "ml" for liquids people pour (milk, oil, juice, stock), otherwise "g".
         - per100: typical values per 100 g or 100 ml of the raw or as-sold Food, as on a nutrition label:
-          energy in kcal; protein, carbohydrate, sugar, fat and fibre in grams. Sugar is part of carbohydrate.
+          energy in kcal; protein, carbohydrate, sugar, fat and fibre in grams, as on a European label:
+          carbohydrate does not include fibre, and sugar is part of carbohydrate.
         - measures: up to three household ways people count this Food, each with how many grams or millilitres
           one of them is ("clove" = 5, "tbsp" = 15, "cup" = 240). Never "g" or "ml". An empty list when none fit.
         PROMPT;
