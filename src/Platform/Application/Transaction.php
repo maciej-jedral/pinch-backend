@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Platform\Application;
 
-/** Runs work as one database transaction: everything it stores is saved, or nothing is. */
+/**
+ * Runs work as one database transaction: everything it stores is saved, or nothing is. Throws what the work
+ * throws, and UniqueViolation when storing it breaks a uniqueness rule.
+ */
 interface Transaction
 {
     /**

@@ -84,12 +84,12 @@ final class AddMealTest extends TestCase
         self::assertSame(['meal'], $this->policy->asked);
     }
 
-    public function testNothingIsCheckedOrStoredOverTheLimit(): void
+    public function testNothingIsStoredOverTheLimit(): void
     {
         $this->policy->allowMeals = false;
 
         try {
-            $this->add($this->meal(name: ''));
+            $this->add($this->meal());
             self::fail('Expected AddingLimitReached.');
         } catch (AddingLimitReached) {
             self::assertSame([], $this->meals->meals);
@@ -106,6 +106,7 @@ final class AddMealTest extends TestCase
         } catch (InvalidMeal $e) {
             self::assertSame($message, $e->getMessage());
             self::assertSame([], $this->meals->meals);
+            self::assertSame([], $this->policy->asked, 'A Meal that breaks a rule does not count towards the limit.');
         }
     }
 

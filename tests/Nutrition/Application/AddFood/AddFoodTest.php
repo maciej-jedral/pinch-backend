@@ -14,7 +14,10 @@ use App\Nutrition\Application\AddFood\InvalidFoodName;
 use App\Nutrition\Application\AddFood\NotAFood;
 use App\Nutrition\Application\Adding\AddingLimitReached;
 use App\Nutrition\Application\Adding\Caller;
+use App\Nutrition\Domain\Food\Food;
 use App\Nutrition\Domain\Food\Unit;
+use App\Platform\Application\Transaction;
+use App\Platform\Application\UniqueViolation;
 use App\Tests\Nutrition\Application\Fakes\FakeAddingPolicy;
 use App\Tests\Nutrition\Application\Fakes\FakeNutrientEstimator;
 use App\Tests\Nutrition\Application\Fakes\FixtureIds;
@@ -210,5 +213,27 @@ final class AddFoodTest extends TestCase
 
         self::assertTrue($added->created);
         self::assertSame('ml', $added->food['unit']);
+    }
+
+    public function testAFoodStoredMeanwhileUnderTheSameNameIsReturned(): void
+    {
+        $meanwhile = Fixtures::food('Garlic', [149, 6.4, 33, 1, 0.5, 2.1]);
+        $transaction = new class ($this->foods, $meanwhile) implements Transaction {
+            public function __construct(private InMemoryFoodRepository $foods, private Food $meanwhile) {}
+
+            public function run(callable $work): mixed
+            {
+                $work();
+                $this->foods->foods = [$this->meanwhile->id() => $this->meanwhile]; // another request won
+
+                throw new UniqueViolation('food_name_unique');
+            }
+        };
+        $addFood = new AddFood($this->foods, new FixtureNutrients(), $this->estimator, $this->policy, new FixtureIds(), $transaction);
+
+        $added = $addFood('czosnek', new Caller('203.0.113.7'));
+
+        self::assertFalse($added->created);
+        self::assertSame($meanwhile->id(), $added->food['id']);
     }
 }

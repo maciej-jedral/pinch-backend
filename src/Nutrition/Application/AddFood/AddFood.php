@@ -16,6 +16,7 @@ use App\Nutrition\Domain\Nutrient\StandardNutrients;
 use App\Nutrition\Domain\RuleViolation;
 use App\Platform\Application\IdGenerator;
 use App\Platform\Application\Transaction;
+use App\Platform\Application\UniqueViolation;
 
 /**
  * Finds a Food by name, or adds it with Nutrient Amounts estimated by the chef: the person adding it gives
@@ -65,15 +66,22 @@ final class AddFood
         $estimate = $this->estimator->estimate($name) ?? throw new NotAFood(\sprintf('"%s" is not a food.', $name));
         $food = $this->food($estimate);
 
-        return $this->transaction->run(function () use ($food): AddedFood {
-            $existing = $this->foods->byName($food->name());
-            if (null !== $existing) {
-                return new AddedFood(FoodView::withNutrition($existing), false);
-            }
-            $this->foods->add($food);
+        try {
+            return $this->transaction->run(function () use ($food): AddedFood {
+                $existing = $this->foods->byName($food->name());
+                if (null !== $existing) {
+                    return new AddedFood(FoodView::withNutrition($existing), false);
+                }
+                $this->foods->add($food);
 
-            return new AddedFood(FoodView::withNutrition($food), true);
-        });
+                return new AddedFood(FoodView::withNutrition($food), true);
+            });
+        } catch (UniqueViolation $violation) {
+            // Another request stored a Food of this name since the check above.
+            $existing = $this->foods->byName($food->name()) ?? throw $violation;
+
+            return new AddedFood(FoodView::withNutrition($existing), false);
+        }
     }
 
     /** The estimate as a Food, once it passes the bounds no real food breaks per 100 g, and the Food's own rules. */

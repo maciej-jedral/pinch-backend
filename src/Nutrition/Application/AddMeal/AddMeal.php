@@ -19,7 +19,7 @@ use App\Platform\Application\Transaction;
 
 /**
  * Adds a Meal a person wrote, made of Foods from the catalog. Checks the caps that keep one request
- * reasonable; the Meal checks its own rules.
+ * reasonable; the Meal checks its own rules. Only a valid Meal counts towards the AddingPolicy.
  */
 final class AddMeal
 {
@@ -47,12 +47,9 @@ final class AddMeal
      */
     public function __invoke(NewMeal $new, Caller $caller): string
     {
-        if (!$this->policy->allowMeal($caller)) {
-            throw new AddingLimitReached('Too many Meals from this Caller today.');
-        }
         self::checkCaps($new);
 
-        return $this->transaction->run(function () use ($new): string {
+        return $this->transaction->run(function () use ($new, $caller): string {
             $ingredients = [];
             foreach ($new->ingredients as $i => $ingredient) {
                 $food = 1 === preg_match(self::UUID, $ingredient->foodId) ? $this->foods->get($ingredient->foodId) : null;
@@ -74,6 +71,10 @@ final class AddMeal
                 $meal = new Meal($this->ids->next(), $new->name, $new->servings, new Preparation($new->steps), $ingredients);
             } catch (RuleViolation $violation) {
                 throw new InvalidMeal($violation->getMessage(), previous: $violation);
+            }
+            // Only a Meal that would be stored counts towards the limit.
+            if (!$this->policy->allowMeal($caller)) {
+                throw new AddingLimitReached('Too many Meals from this Caller today.');
             }
             $this->meals->add($meal);
 

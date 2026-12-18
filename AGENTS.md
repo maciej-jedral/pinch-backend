@@ -42,11 +42,12 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
   `AddingPolicy` → port `NutrientEstimator` (`GroqNutrientEstimator`: the chat model, one `estimate` tool
   call; null = not a food → `422 {"error":"notFood"}`) → bounds no real food breaks (amounts ≥ 0, energy ≤
   900, sugar ≤ carbohydrate, protein + carbohydrate + fat + fibre ≤ 100, at most 3 Measures, the Food's
-  own rules; broken → `503`, logged) → the estimated name matched again (`200`) → stored (`201`). The body
+  own rules; broken → `503`, logged) → the estimated name matched again (`200`) → stored (`201`; a Food of that name stored meanwhile, seen as
+  `Platform\Application\UniqueViolation` from the `Transaction`, → `200`). The body
   adds `per100` by Nutrient code. Nutrient Amounts in a request are ignored. `POST /api/meals {name,
-  servings, ingredients: [{foodId, amount, measureId?}], steps}` runs `AddMeal`: policy, caps (name ≤ 120,
+  servings, ingredients: [{foodId, amount, measureId?}], steps}` runs `AddMeal`: caps (name ≤ 120,
   servings 1–100, 1–40 Ingredients with amounts in (0, 100000], 1–30 steps of ≤ 1000 chars), Foods and
-  Measures from the catalog, `new Meal` → `201 {id}`; a wrong shape or a broken rule → `422 {error}` with a
+  Measures from the catalog, `new Meal`, then the policy (only a valid Meal counts) → `201 {id}`; a wrong shape or a broken rule → `422 {error}` with a
   message for people. `IpAddingPolicy`: 10 Meals and 10 Food estimates a day per IP (fixed windows in
   `config/packages/rate_limiter.yaml`, app cache) → `429`; estimator busy → `429`, unavailable → `503`.
 - **Assistant** (the chef, `../docs/domain/domain-model.md` → Assistant): `POST /api/chef` in
