@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Assistant\Infrastructure\Groq;
 
 use App\Assistant\Application\Chef;
+use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\MealRecipe;
 use App\Assistant\Domain\ChefReply;
 use App\Assistant\Domain\SearchMeals;
+use App\Platform\Infrastructure\Groq\GroqApi;
+use App\Platform\Infrastructure\Groq\GroqBusy;
+use App\Platform\Infrastructure\Groq\GroqUnavailable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -67,7 +71,7 @@ final readonly class GroqChef implements Chef
             $lines[] = \sprintf('%s | %s | %s', $key, $meal->name, implode(', ', $meal->foods));
         }
 
-        $answer = $this->groq->post('chat/completions', ['json' => [
+        $answer = $this->post('chat/completions', ['json' => [
             'model' => $this->model,
             'temperature' => 0,
             'tool_choice' => 'required',
@@ -99,7 +103,7 @@ final readonly class GroqChef implements Chef
         }
         $messages[] = ['role' => 'user', 'content' => $words];
 
-        $answer = $this->groq->post('chat/completions', ['json' => [
+        $answer = $this->post('chat/completions', ['json' => [
             'model' => $this->model,
             'temperature' => 0.6,
             'tool_choice' => 'required',
@@ -115,6 +119,22 @@ final readonly class GroqChef implements Chef
         }
 
         return ChefReply::answer($words, $message, $language);
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<mixed>
+     */
+    private function post(string $path, array $options): array
+    {
+        try {
+            return $this->groq->post($path, $options);
+        } catch (GroqBusy $e) {
+            throw new ChefBusy($e->getMessage(), previous: $e);
+        } catch (GroqUnavailable $e) {
+            throw new ChefUnavailable($e->getMessage(), previous: $e);
+        }
     }
 
     private static function recipe(MealRecipe $meal): string

@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Assistant\Infrastructure\Groq;
 
 use App\Assistant\Application\Audio;
+use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\SpeechToText;
+use App\Platform\Infrastructure\Groq\GroqApi;
+use App\Platform\Infrastructure\Groq\GroqBusy;
+use App\Platform\Infrastructure\Groq\GroqUnavailable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\Multipart\FormDataPart;
@@ -33,7 +37,7 @@ final readonly class GroqSpeechToText implements SpeechToText
             'temperature' => '0',
             'file' => new DataPart($audio->bytes, $audio->fileName(), $audio->mimeType),
         ]);
-        $answer = $this->groq->post('audio/transcriptions', [
+        $answer = $this->post('audio/transcriptions', [
             'headers' => $form->getPreparedHeaders()->toArray(),
             'body' => $form->bodyToString(),
         ]);
@@ -55,5 +59,21 @@ final readonly class GroqSpeechToText implements SpeechToText
         }
 
         return trim(implode(' ', $spoken));
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     *
+     * @return array<mixed>
+     */
+    private function post(string $path, array $options): array
+    {
+        try {
+            return $this->groq->post($path, $options);
+        } catch (GroqBusy $e) {
+            throw new ChefBusy($e->getMessage(), previous: $e);
+        } catch (GroqUnavailable $e) {
+            throw new ChefUnavailable($e->getMessage(), previous: $e);
+        }
     }
 }
