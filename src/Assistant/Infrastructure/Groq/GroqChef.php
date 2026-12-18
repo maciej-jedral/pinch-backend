@@ -74,13 +74,14 @@ final readonly class GroqChef implements Chef
         related ones per step.
 
         Ingredients:
-        - quantity: a number (½ → 0.5), or null.
+        - quantity: a number ("a" or "an" → 1, ½ → 0.5), or null when no quantity is said ("salt to taste").
         - unit: "g" or "ml" for weights and volumes (convert kg, dag, l, dl into g or ml); otherwise the counting
           word, singular English, as the recipe has it ("clove", "slice", "tablespoon", "cup", "pinch"). For a
           thing counted by its own name ("2 eggs", "an apple") use that name in lower case ("egg", "apple").
           null when there is no quantity.
         - metricAmount and metricUnit: when unit is neither g nor ml, the whole quantity as a typical weight in g
-          or volume in ml (2 cloves of garlic → 6 g, 1 cup of milk → 240 ml); null when you cannot tell.
+          for solids (butter, flour) or volume in ml for liquids (2 cloves of garlic → 6 g, 1 cup of milk →
+          240 ml); null when you cannot tell.
 
         When the form is empty, fill it from what the person gives and set changed to true; message says in one
         short English sentence what you filled in ("Filled in pancakes for 4.").
