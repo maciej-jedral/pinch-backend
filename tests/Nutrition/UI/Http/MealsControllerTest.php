@@ -17,6 +17,7 @@ final class MealsControllerTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
+        $this->client->disableReboot(); // keep the rate-limit counters across requests
         $connection = static::getContainer()->get(Connection::class);
         self::assertInstanceOf(Connection::class, $connection);
         $connection->executeStatement('TRUNCATE ingredient, meal, nutrient_amount, measure, food');
@@ -108,5 +109,122 @@ final class MealsControllerTest extends WebTestCase
         yield 'unknown' => ['01930000-0000-7000-8000-ffffffffffff'];
         yield 'malformed' => ['carbonara'];
         yield 'almost a uuid' => ['01930000-0000-7000-8000-fffffffffffg'];
+    }
+
+    /** @return array{int, mixed} the status and the decoded JSON body */
+    private function post(mixed $body, string $ip = '203.0.113.7'): array
+    {
+        $this->client->request('POST', '/api/meals', server: ['CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => $ip], content: (string) json_encode($body));
+        $response = $this->client->getResponse();
+        self::assertSame('application/json', $response->headers->get('Content-Type'));
+
+        return [$response->getStatusCode(), json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR)];
+    }
+
+    /** @return array{string, ?string} the Food's id and its first Measure's id */
+    private function food(string $name): array
+    {
+        $foods = $this->get('/api/foods');
+        self::assertIsArray($foods);
+        foreach ($foods as $food) {
+            self::assertIsArray($food);
+            if ($name === $food['name']) {
+                self::assertIsString($food['id']);
+                self::assertIsArray($food['measures']);
+                $measure = $food['measures'][0]['id'] ?? null;
+                self::assertTrue(null === $measure || \is_string($measure));
+
+                return [$food['id'], $measure];
+            }
+        }
+        self::fail("No $name in the catalog.");
+    }
+
+    /** @return array<string, mixed> */
+    private function scrambledEggs(): array
+    {
+        [$egg, $eggs] = $this->food('Egg');
+
+        return [
+            'name' => 'Scrambled eggs',
+            'servings' => 1,
+            'ingredients' => [
+                ['foodId' => $egg, 'amount' => 2, 'measureId' => $eggs],
+                ['foodId' => $this->food('Butter')[0], 'amount' => 10.5, 'measureId' => null],
+            ],
+            'steps' => ['Melt the butter.', 'Stir the eggs in it until just set.'],
+        ];
+    }
+
+    public function testAnAddedMealIsListedAndShownWithItsNutrition(): void
+    {
+        [$status, $body] = $this->post($this->scrambledEggs());
+
+        self::assertSame(201, $status);
+        self::assertIsArray($body);
+        self::assertSame(['id'], array_keys($body));
+        $list = $this->get('/api/meals');
+        self::assertIsArray($list);
+        self::assertContains(['id' => $body['id'], 'name' => 'Scrambled eggs'], $list);
+
+        $meal = $this->get('/api/meals/' . $body['id']);
+        self::assertResponseIsSuccessful();
+        self::assertIsArray($meal);
+        self::assertSame(['Melt the butter.', 'Stir the eggs in it until just set.'], $meal['preparation']);
+        self::assertEquals([
+            ['food' => 'Egg', 'amount' => 2, 'unit' => 'egg'],
+            ['food' => 'Butter', 'amount' => 10.5, 'unit' => 'g'],
+        ], $meal['ingredients']);
+        self::assertEqualsWithDelta(143 + 717 * 0.105, $meal['nutritionPerServing'][0]['amount'], 0.5);
+    }
+
+    #[DataProvider('brokenMeals')]
+    public function testABrokenMealIsRefusedWithAMessage(\Closure $break, string $message): void
+    {
+        $list = $this->get('/api/meals');
+
+        [$status, $body] = $this->post($break($this->scrambledEggs()));
+
+        self::assertSame(422, $status);
+        self::assertSame(['error' => $message], $body);
+        self::assertSame($list, $this->get('/api/meals'));
+    }
+
+    /** @return iterable<string, array{\Closure(array<string, mixed>): mixed, string}> */
+    public static function brokenMeals(): iterable
+    {
+        $shape = 'Send a meal as { name, servings, ingredients: [{ foodId, amount, measureId }], steps }.';
+        yield 'not an object' => [static fn(): string => 'eggs', $shape];
+        yield 'servings as text' => [static fn(array $m): array => ['servings' => '2'] + $m, $shape];
+        yield 'a step as a number' => [static fn(array $m): array => ['steps' => [1]] + $m, $shape];
+        yield 'an amount as text' => [static fn(array $m): array => ['ingredients' => [['foodId' => 'x', 'amount' => '2', 'measureId' => null]]] + $m, $shape];
+        yield 'no name' => [static fn(array $m): array => ['name' => ''] + $m, 'Give the meal a name of up to 120 characters.'];
+        yield 'an unknown food' => [
+            static fn(array $m): array => ['ingredients' => [['foodId' => '01930000-0000-7000-8000-ffffffffffff', 'amount' => 1, 'measureId' => null]]] + $m,
+            'Ingredient 1 is not a food in the catalog.',
+        ];
+    }
+
+    public function testAMeasureIdMayBeLeftOut(): void
+    {
+        $meal = $this->scrambledEggs();
+        $meal['ingredients'] = [['foodId' => $this->food('Butter')[0], 'amount' => 10]];
+
+        self::assertSame(201, $this->post($meal)[0]);
+    }
+
+    public function testTenMealsADayPerIp(): void
+    {
+        $meal = $this->scrambledEggs();
+        foreach (range(1, 10) as $_) {
+            self::assertSame(201, $this->post($meal)[0]);
+        }
+
+        [$status, $body] = $this->post($meal);
+
+        self::assertSame(429, $status);
+        self::assertIsArray($body);
+        self::assertIsString($body['error']);
+        self::assertSame(201, $this->post($meal, '198.51.100.2')[0]);
     }
 }

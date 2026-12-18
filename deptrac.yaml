@@ -65,8 +65,8 @@ deptrac:
     NutritionApplication: [NutritionDomain, PlatformDomain, PlatformApplication]
     NutritionInfrastructure:
       [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformInfrastructure,
-       Symfony, Doctrine, DoctrineMapping]
-    NutritionUI: [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformUI, Symfony]
+       Symfony, OutsideServices, Doctrine, DoctrineMapping]
+    NutritionUI: [NutritionDomain, NutritionApplication, PlatformDomain, PlatformApplication, PlatformUI, Symfony, PsrLog]
 
     # Assistant reads Nutrition only from its Infrastructure, through Nutrition's Application (ADR 0008).
     AssistantDomain: [PlatformDomain]
@@ -79,5 +79,5 @@ deptrac:
     # Platform never depends on a context.
     PlatformDomain: [DoctrineMapping]
     PlatformApplication: [PlatformDomain]
-    PlatformInfrastructure: [PlatformDomain, PlatformApplication, Symfony, Doctrine, DoctrineMapping]
+    PlatformInfrastructure: [PlatformDomain, PlatformApplication, Symfony, OutsideServices, Doctrine, DoctrineMapping]
     PlatformUI: [PlatformDomain, PlatformApplication, Symfony]

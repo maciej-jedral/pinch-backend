@@ -10,7 +10,7 @@ use App\Assistant\Application\MealOutline;
 use App\Assistant\Application\MealRecipe;
 use App\Assistant\Domain\Exchange;
 use App\Assistant\Domain\SearchMeals;
-use App\Assistant\Infrastructure\Groq\GroqApi;
+use App\Platform\Infrastructure\Groq\GroqApi;
 use App\Assistant\Infrastructure\Groq\GroqChef;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

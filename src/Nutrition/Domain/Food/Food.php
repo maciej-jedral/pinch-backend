@@ -26,6 +26,7 @@ class Food
     #[ORM\OneToMany(targetEntity: NutrientAmount::class, mappedBy: 'food', cascade: ['persist'])]
     private iterable $nutrientAmounts = [];
 
+    /** @param list<array{id: string, name: string, amount: float}> $measures */
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: 'guid')]
@@ -35,6 +36,7 @@ class Food
         #[ORM\Column(length: 2, enumType: Unit::class)]
         private Unit $unit,
         Nutrition $per100,
+        array $measures = [],
     ) {
         $this->name = trim($name);
         if ('' === $this->name) {
@@ -51,6 +53,10 @@ class Food
             $amounts[] = new NutrientAmount($this, $nutrient, $amount);
         }
         $this->nutrientAmounts = $amounts;
+
+        foreach ($measures as $measure) {
+            $this->addMeasure($measure['id'], $measure['name'], $measure['amount']);
+        }
     }
 
     public function id(): string

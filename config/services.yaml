@@ -29,17 +29,23 @@ services:
     App\Assistant\Application\Chef: '@App\Assistant\Infrastructure\Groq\GroqChef'
     App\Assistant\Application\MealCatalog: '@App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog'
     App\Assistant\Application\ChefUsagePolicy: '@App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy'
+    # Adding to the cookbook (spec 0007): new Foods estimated by the chef's model, per-IP day limits.
+    App\Nutrition\Application\AddFood\NutrientEstimator: '@App\Nutrition\Infrastructure\Groq\GroqNutrientEstimator'
+    App\Nutrition\Application\Adding\AddingPolicy: '@App\Nutrition\Infrastructure\AddingPolicy\IpAddingPolicy'
     App\Assistant\Application\AskChefAboutMeal:
         arguments:
             $historyExchanges: '%chef.history_exchanges%'
 
 when@test:
     services:
-        # No test calls Groq: the Chef and speech to text are fakes the tests steer.
+        # No test calls Groq: the Chef, speech to text and the nutrient estimator are fakes the tests steer.
         App\Tests\Assistant\Application\FakeChef:
             public: true
         App\Tests\Assistant\Application\FakeSpeechToText:
             public: true
         App\Assistant\Application\Chef: '@App\Tests\Assistant\Application\FakeChef'
         App\Assistant\Application\SpeechToText: '@App\Tests\Assistant\Application\FakeSpeechToText'
+        App\Tests\Nutrition\Application\Fakes\FakeNutrientEstimator:
+            public: true
+        App\Nutrition\Application\AddFood\NutrientEstimator: '@App\Tests\Nutrition\Application\Fakes\FakeNutrientEstimator'
 

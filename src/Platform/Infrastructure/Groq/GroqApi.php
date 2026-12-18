@@ -2,17 +2,16 @@
 
 declare(strict_types=1);
 
-namespace App\Assistant\Infrastructure\Groq;
+namespace App\Platform\Infrastructure\Groq;
 
-use App\Assistant\Application\ChefBusy;
-use App\Assistant\Application\ChefUnavailable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
- * Groq's OpenAI-compatible API, shared by the Groq adapters: the key, the timeouts, and what its
- * failures mean to the Chef. Nothing from Groq's answer reaches an exception message shown to clients.
+ * Groq's OpenAI-compatible API, shared by every context's Groq adapters: the key, the timeouts, and its
+ * failures as GroqUnavailable or GroqBusy, which each adapter maps to its own port's exceptions. Nothing
+ * from Groq's answer reaches an exception message shown to clients.
  */
 final readonly class GroqApi
 {
@@ -29,13 +28,13 @@ final readonly class GroqApi
      *
      * @return array<mixed> the decoded JSON answer
      *
-     * @throws ChefUnavailable without a key, on a failure or an answer that isn't JSON
-     * @throws ChefBusy        when Groq refuses for its rate limit
+     * @throws GroqUnavailable without a key, on a failure or an answer that isn't JSON
+     * @throws GroqBusy        when Groq refuses for its rate limit
      */
     public function post(string $path, array $options): array
     {
         if ('' === $this->apiKey) {
-            throw new ChefUnavailable('GROQ_API_KEY is not set.');
+            throw new GroqUnavailable('GROQ_API_KEY is not set.');
         }
 
         try {
@@ -46,16 +45,16 @@ final readonly class GroqApi
             ] + $options);
             $status = $response->getStatusCode();
             if (429 === $status) {
-                throw new ChefBusy('Groq is rate limiting.');
+                throw new GroqBusy('Groq is rate limiting.');
             }
             if ($status >= 300) {
                 // For the log only: the controller never shows an exception message to a client.
-                throw new ChefUnavailable(\sprintf('Groq answered %d to %s: %s', $status, $path, mb_substr($response->getContent(false), 0, 300)));
+                throw new GroqUnavailable(\sprintf('Groq answered %d to %s: %s', $status, $path, mb_substr($response->getContent(false), 0, 300)));
             }
 
             return $response->toArray();
         } catch (ExceptionInterface $e) {
-            throw new ChefUnavailable(\sprintf('Groq failed on %s: %s', $path, $e->getMessage()), previous: $e);
+            throw new GroqUnavailable(\sprintf('Groq failed on %s: %s', $path, $e->getMessage()), previous: $e);
         }
     }
 }

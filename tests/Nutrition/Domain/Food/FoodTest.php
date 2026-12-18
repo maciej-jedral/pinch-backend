@@ -114,4 +114,24 @@ final class FoodTest extends TestCase
 
         $egg->addMeasure(Fixtures::id(), ' ', 50.0);
     }
+
+    public function testTakesItsMeasuresInTheConstructor(): void
+    {
+        $garlic = new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [
+            ['id' => Fixtures::id(), 'name' => 'clove', 'amount' => 5.0],
+            ['id' => Fixtures::id(), 'name' => 'head', 'amount' => 50.0],
+        ]);
+
+        self::assertSame(['clove', 'head'], array_map(static fn($measure): string => $measure->name(), [...$garlic->measures()]));
+        self::assertEqualsWithDelta(15.0, $garlic->measureNamed('clove')?->toFoodUnit(3), 1e-9);
+    }
+
+    public function testChecksTheMeasuresGivenToTheConstructor(): void
+    {
+        $this->expectException(RuleViolation::class);
+
+        new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [
+            ['id' => Fixtures::id(), 'name' => 'g', 'amount' => 5.0],
+        ]);
+    }
 }

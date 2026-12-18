@@ -24,4 +24,25 @@ final class DoctrineFoodRepository implements FoodRepository
     {
         return null === $this->entityManager->getRepository(Food::class)->findOneBy([]);
     }
+
+    public function get(string $id): ?Food
+    {
+        return $this->entityManager->find(Food::class, $id);
+    }
+
+    public function byName(string $name): ?Food
+    {
+        /* @var ?Food */
+        return $this->entityManager->createQuery(
+            'SELECT f FROM ' . Food::class . ' f WHERE LOWER(f.name) = LOWER(:name)',
+        )->setParameter('name', trim($name))->getOneOrNullResult();
+    }
+
+    public function all(): array
+    {
+        /* @var list<Food> */
+        return $this->entityManager->createQuery(
+            'SELECT f, m FROM ' . Food::class . ' f LEFT JOIN f.measures m ORDER BY LOWER(f.name), f.id, m.name',
+        )->getResult();
+    }
 }

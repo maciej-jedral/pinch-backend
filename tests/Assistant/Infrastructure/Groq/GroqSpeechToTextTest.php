@@ -7,7 +7,7 @@ namespace App\Tests\Assistant\Infrastructure\Groq;
 use App\Assistant\Application\Audio;
 use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
-use App\Assistant\Infrastructure\Groq\GroqApi;
+use App\Platform\Infrastructure\Groq\GroqApi;
 use App\Assistant\Infrastructure\Groq\GroqSpeechToText;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;

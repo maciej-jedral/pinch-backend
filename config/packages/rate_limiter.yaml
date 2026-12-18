@@ -1,6 +1,8 @@
 # How often a Caller may ask the chef (spec 0005 R6), used by
-# App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy. Counted in the app cache.
-# Groq's free tier allows about 100 asks a day for the whole site, so one IP gets 20.
+# App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy, and add to the cookbook (spec 0007 R5), used
+# by App\Nutrition\Infrastructure\AddingPolicy\IpAddingPolicy. Counted in the app cache.
+# Groq's free tier allows about 100 asks a day for the whole site, so one IP gets 20 asks and 10 Food
+# estimates.
 framework:
     rate_limiter:
         chef_per_minute:
@@ -10,6 +12,14 @@ framework:
         chef_per_day:
             policy: fixed_window
             limit: 20
+            interval: '1 day'
+        meal_add_per_day:
+            policy: fixed_window
+            limit: 10
+            interval: '1 day'
+        food_estimate_per_day:
+            policy: fixed_window
+            limit: 10
             interval: '1 day'
 
 when@test:
@@ -22,4 +32,8 @@ when@test:
             chef_per_minute:
                 storage_service: chef_limiter_storage
             chef_per_day:
+                storage_service: chef_limiter_storage
+            meal_add_per_day:
+                storage_service: chef_limiter_storage
+            food_estimate_per_day:
                 storage_service: chef_limiter_storage
