@@ -7,7 +7,9 @@ namespace App\Tests\Assistant\UI\Http;
 use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\MealOutline;
+use App\Assistant\Application\MealRecipe;
 use App\Assistant\Domain\ChefReply;
+use App\Assistant\Domain\Exchange;
 use App\Assistant\Domain\SearchMeals;
 use App\Nutrition\Application\ImportMeals\ImportMeals;
 use App\Tests\Assistant\Application\FakeChef;
@@ -86,6 +88,7 @@ final class ChefControllerTest extends WebTestCase
         self::assertIsArray($body);
         self::assertSame('chcę spaghetti', $body['heard']);
         self::assertNull($body['message']);
+        self::assertNull($body['language']);
         self::assertCount(1, $body['actions']);
         self::assertSame('searchMeals', $body['actions'][0]['type']);
         self::assertCount(1, $body['actions'][0]['mealIds']);
@@ -96,7 +99,7 @@ final class ChefControllerTest extends WebTestCase
     {
         $this->chef->reply = static fn(string $words): ChefReply => new ChefReply($words, []);
 
-        self::assertSame([200, ['heard' => "what's the weather?", 'actions' => [], 'message' => null]], $this->askText(['text' => "what's the weather?"]));
+        self::assertSame([200, ['heard' => "what's the weather?", 'actions' => [], 'message' => null, 'language' => null]], $this->askText(['text' => "what's the weather?"]));
     }
 
     public function testAudioIsTranscribedFirst(): void
@@ -116,7 +119,7 @@ final class ChefControllerTest extends WebTestCase
     {
         $this->speech->transcript = '';
 
-        self::assertSame([200, ['heard' => '', 'actions' => [], 'message' => null]], $this->askAudio('…'));
+        self::assertSame([200, ['heard' => '', 'actions' => [], 'message' => null, 'language' => null]], $this->askAudio('…'));
         self::assertSame([], $this->chef->asked);
     }
 
@@ -189,5 +192,95 @@ final class ChefControllerTest extends WebTestCase
 
         self::assertSame([503, ['error' => 'The chef is unavailable.']], [$status, $body]);
         self::assertStringNotContainsString('gsk_', (string) $this->client->getResponse()->getContent());
+    }
+
+    private function carbonaraId(): string
+    {
+        $connection = static::getContainer()->get(Connection::class);
+        self::assertInstanceOf(Connection::class, $connection);
+
+        return (string) $connection->fetchOne("SELECT id FROM meal WHERE name = 'Spaghetti carbonara'");
+    }
+
+    /** @return list<array{heard: string, message: string}> */
+    private static function history(int $exchanges, int $length = 10): array
+    {
+        return array_fill(0, $exchanges, ['heard' => str_repeat('q', $length), 'message' => str_repeat('a', $length)]);
+    }
+
+    public function testAnAskAboutAMealIsAnsweredInWordsFromItsRecipe(): void
+    {
+        $this->chef->answer = static function (string $words, MealRecipe $meal, array $conversation): ChefReply {
+            self::assertSame('Spaghetti carbonara', $meal->name);
+            self::assertEquals([new Exchange('how many eggs?', 'Two.')], $conversation);
+
+            return ChefReply::answer($words, 'Jogurt grecki.', 'pl');
+        };
+
+        $answer = $this->askText(['text' => 'co zamiast śmietany?', 'mealId' => $this->carbonaraId(), 'history' => [['heard' => 'how many eggs?', 'message' => 'Two.']]]);
+
+        self::assertSame([200, ['heard' => 'co zamiast śmietany?', 'actions' => [], 'message' => 'Jogurt grecki.', 'language' => 'pl']], $answer);
+        self::assertSame([], $this->chef->asked);
+    }
+
+    public function testTheChefSeesTheLatestThreeExchanges(): void
+    {
+        $history = array_map(static fn(int $i): array => ['heard' => "q{$i}", 'message' => "a{$i}"], range(1, 5));
+
+        $this->askText(['text' => 'and then?', 'mealId' => $this->carbonaraId(), 'history' => $history]);
+
+        self::assertEquals([new Exchange('q3', 'a3'), new Exchange('q4', 'a4'), new Exchange('q5', 'a5')], $this->chef->answered[0]['conversation']);
+    }
+
+    public function testAnAudioAskAboutAMealCarriesItsFieldsInTheForm(): void
+    {
+        $this->speech->transcript = 'how long for the pasta?';
+        $path = (string) tempnam(sys_get_temp_dir(), 'ask');
+        file_put_contents($path, 'RECORDING');
+
+        $this->client->request('POST', '/api/chef', parameters: [
+            'mealId' => $this->carbonaraId(),
+            'history' => json_encode([['heard' => 'hi', 'message' => 'Hello!']]),
+        ], files: ['audio' => new UploadedFile($path, 'ask.webm', 'audio/webm', test: true)]);
+        [$status, $body] = $this->answer();
+
+        self::assertSame(200, $status);
+        self::assertIsArray($body);
+        self::assertSame('how long for the pasta?', $body['heard']);
+        self::assertSame('Keep stirring.', $body['message']);
+        self::assertSame('en', $body['language']);
+        self::assertEquals([new Exchange('hi', 'Hello!')], $this->chef->answered[0]['conversation']);
+    }
+
+    public function testAnUnknownMealIsNotFound(): void
+    {
+        self::assertSame([404, ['error' => 'No Meal has this id.']], $this->askText(['text' => 'egg?', 'mealId' => '01a284f4-899e-7cb4-8ff4-000000000000']));
+        self::assertSame([], $this->chef->answered);
+    }
+
+    /** @return iterable<string, array{array<string, mixed>}> */
+    public static function badMealFields(): iterable
+    {
+        yield 'mealId not a string' => [['mealId' => 42]];
+        yield 'empty mealId' => [['mealId' => '']];
+        yield 'history not a list' => [['history' => ['heard' => 'q', 'message' => 'a']]];
+        yield 'more than 20 exchanges' => [['history' => self::history(21)]];
+        yield 'an exchange over 1000 characters' => [['history' => self::history(1, 1001)]];
+        yield 'an exchange without a message' => [['history' => [['heard' => 'q']]]];
+    }
+
+    /** @param array<string, mixed> $fields */
+    #[DataProvider('badMealFields')]
+    public function testRefusesBadMealFields(array $fields): void
+    {
+        [$status] = $this->askText($fields + ['text' => 'egg?', 'mealId' => $this->carbonaraId()]);
+
+        self::assertSame(400, $status);
+        self::assertSame([], $this->chef->answered);
+    }
+
+    public function testAcceptsTwentyExchangesOfAThousandCharacters(): void
+    {
+        self::assertSame(200, $this->askText(['text' => 'egg?', 'mealId' => $this->carbonaraId(), 'history' => self::history(20, 1000)])[0]);
     }
 }

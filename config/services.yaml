@@ -7,6 +7,8 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # How many of the latest Exchanges of a Conversation the chef sees (spec 0006).
+    chef.history_exchanges: 3
 
 services:
     # default configuration for services in *this* file
@@ -27,6 +29,9 @@ services:
     App\Assistant\Application\Chef: '@App\Assistant\Infrastructure\Groq\GroqChef'
     App\Assistant\Application\MealCatalog: '@App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog'
     App\Assistant\Application\ChefUsagePolicy: '@App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy'
+    App\Assistant\Application\AskChefAboutMeal:
+        arguments:
+            $historyExchanges: '%chef.history_exchanges%'
 
 when@test:
     services:

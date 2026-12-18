@@ -45,4 +45,4 @@ Only `main` may deploy to the `production` environment (deployment-branch policy
 
 ## Status
 
-Live at `https://api.pinchapp.fyi`. A read-only cookbook API: `GET /api/meals` and `GET /api/meals/{id}` (Meals with their nutrition per serving), filled once from `data/meals.json` by `app:import-meals`, and `POST /api/chef`, which finds Meals from a spoken or typed request (Groq). `GET /api/hello` (database check) and `GET /api/health` remain. No auth yet.
+Live at `https://api.pinchapp.fyi`. A read-only cookbook API: `GET /api/meals` and `GET /api/meals/{id}` (Meals with their nutrition per serving), filled once from `data/meals.json` by `app:import-meals`, and `POST /api/chef`, which finds Meals from a spoken or typed request, or answers a question about one Meal (Groq). `GET /api/hello` (database check) and `GET /api/health` remain. No auth yet.
