@@ -60,6 +60,23 @@ final class NutritionMealCatalogTest extends DatabaseTestCase
         self::assertContains('Energy: 177.5 kcal', $recipe->nutrition);
     }
 
+    public function testATraceAmountNeverReadsAsNone(): void
+    {
+        $salt = self::food('Salt', [0, 0, 0, 0, 0, 0]);
+        $meal = new Meal(Fixtures::id(), 'A pinch', 1, new Preparation(['Sprinkle.']), [
+            ['id' => Fixtures::id(), 'food' => $salt, 'amount' => 0.04],
+        ]);
+        $foods = new DoctrineFoodRepository(self::entityManager());
+        $meals = new DoctrineMealRepository(self::entityManager());
+        (new DoctrineTransaction(self::entityManager()))->run(static function () use ($foods, $meals, $salt, $meal): void {
+            $foods->add($salt);
+            $meals->add($meal);
+        });
+        self::entityManager()->clear();
+
+        self::assertSame(['0.04 g Salt'], $this->catalog->recipe($meal->id())?->ingredients);
+    }
+
     public function testNoRecipeForAnUnknownMeal(): void
     {
         self::assertNull($this->catalog->recipe(Fixtures::id()));

@@ -44,9 +44,14 @@ final readonly class NutritionMealCatalog implements MealCatalog
         );
     }
 
-    /** 200.0 → "200", 33.75 → "33.8": what a cook would say. */
+    /**
+     * What a cook would say: one decimal from 1 up (200.0 → "200", 33.75 → "33.8"), three significant
+     * digits below it, so a trace amount never reads as none (0.04 → "0.04", 0.1234 → "0.123").
+     */
     private static function number(float $amount): string
     {
-        return rtrim(rtrim(number_format($amount, 1, '.', ''), '0'), '.');
+        $decimals = 0.0 === $amount || abs($amount) >= 1 ? 1 : 2 - (int) floor(log10(abs($amount)));
+
+        return rtrim(rtrim(number_format($amount, $decimals, '.', ''), '0'), '.');
     }
 }
