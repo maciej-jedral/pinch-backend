@@ -8,7 +8,10 @@ use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\MealOutline;
 use App\Assistant\Application\MealRecipe;
+use App\Assistant\Domain\DraftIngredient;
 use App\Assistant\Domain\Exchange;
+use App\Assistant\Domain\MealDraft;
+use App\Assistant\Domain\Metric;
 use App\Assistant\Domain\SearchMeals;
 use App\Platform\Infrastructure\Groq\GroqApi;
 use App\Assistant\Infrastructure\Groq\GroqChef;
@@ -194,5 +197,125 @@ final class GroqChefTest extends TestCase
     {
         $this->expectException(ChefBusy::class);
         $this->chef(new MockResponse('{}', ['http_code' => 429]))->answer('egg?', self::carbonara(), []);
+    }
+
+    private static function pancakes(): MealDraft
+    {
+        return new MealDraft('Pancakes', 2, [
+            new DraftIngredient('Egg', 2.0, 'egg', foodId: 'f-egg', measureId: 'm-egg'),
+            new DraftIngredient('Wheat flour', 200.0, 'g', foodId: 'f-flour'),
+            new DraftIngredient('Salt'),
+        ], ['Whisk everything.', 'Fry thin.']);
+    }
+
+    /** @param array<string, mixed> $arguments */
+    private static function drafted(array $arguments): MockResponse
+    {
+        return self::toolCall('draft', $arguments + ['message' => 'Added an apple.', 'changed' => true]);
+    }
+
+    public function testADraftSendsTheFormAsTextAndTheWordsAndRequiresTheDraftTool(): void
+    {
+        $this->chef(self::drafted(['changed' => false]))->draft('you forgot the apple', self::pancakes());
+
+        $body = json_decode((string) $this->requests[0]['options']['body'], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame('chat-model', $body['model']);
+        self::assertSame(0, $body['temperature']);
+        self::assertSame('required', $body['tool_choice']);
+        self::assertSame(['draft'], array_map(static fn(array $tool): string => $tool['function']['name'], $body['tools']));
+        self::assertSame('system', $body['messages'][0]['role']);
+        self::assertStringContainsString(
+            '{"name":"Pancakes","servings":2,"ingredients":[{"name":"Egg","quantity":2,"unit":"egg"},{"name":"Wheat flour","quantity":200,"unit":"g"},{"name":"Salt","quantity":null,"unit":null}],"steps":["Whisk everything.","Fry thin."]}',
+            $body['messages'][0]['content'],
+        );
+        self::assertSame(['role' => 'user', 'content' => 'you forgot the apple'], $body['messages'][1]);
+    }
+
+    public function testAnEmptyFormIsSaidToBeEmpty(): void
+    {
+        $this->chef(self::drafted(['changed' => false]))->draft('pancakes: 2 eggs', MealDraft::empty());
+
+        $body = json_decode((string) $this->requests[0]['options']['body'], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertStringContainsString('The form is empty.', $body['messages'][0]['content']);
+    }
+
+    public function testTheDraftCallBecomesTheDraftWithItsMessage(): void
+    {
+        $reply = $this->chef(self::drafted([
+            'message' => ' Added an apple. ',
+            'name' => 'Pancakes',
+            'servings' => 2,
+            'ingredients' => [
+                ['name' => 'Egg', 'quantity' => 2, 'unit' => 'egg', 'metricAmount' => 100, 'metricUnit' => 'g'],
+                ['name' => 'Apple', 'quantity' => 1, 'unit' => 'cup', 'metricAmount' => 125.5, 'metricUnit' => 'g'],
+                ['name' => 'Salt', 'quantity' => null, 'unit' => null, 'metricAmount' => null, 'metricUnit' => null],
+            ],
+            'steps' => ['Whisk everything.', 'Fry thin.'],
+        ]))->draft('you forgot the apple', self::pancakes());
+
+        self::assertSame('you forgot the apple', $reply->heard);
+        self::assertSame('Added an apple.', $reply->message);
+        self::assertEquals(new MealDraft('Pancakes', 2, [
+            new DraftIngredient('Egg', 2.0, 'egg', new Metric(100.0, 'g')),
+            new DraftIngredient('Apple', 1.0, 'cup', new Metric(125.5, 'g')),
+            new DraftIngredient('Salt'),
+        ], ['Whisk everything.', 'Fry thin.']), $reply->draft);
+    }
+
+    public function testUnchangedGivesTheSentDraftBackWithTheMessage(): void
+    {
+        $reply = $this->chef(self::drafted([
+            'changed' => false,
+            'message' => 'I can only help with this recipe.',
+            'name' => 'Weather',
+            'ingredients' => [],
+            'steps' => [],
+        ]))->draft("what's the weather?", self::pancakes());
+
+        self::assertSame('I can only help with this recipe.', $reply->message);
+        self::assertEquals(self::pancakes(), $reply->draft);
+    }
+
+    public function testWhatBreaksTheCapsIsLeftBlankOrOut(): void
+    {
+        $reply = $this->chef(self::drafted([
+            'name' => str_repeat('a', 130),
+            'servings' => 0,
+            'ingredients' => [
+                ['name' => '', 'quantity' => 1, 'unit' => 'g'],
+                ['name' => 'Egg', 'quantity' => -1, 'unit' => 'egg', 'metricAmount' => 50, 'metricUnit' => 'cup'],
+                ...array_fill(0, 45, ['name' => 'Salt', 'quantity' => 1, 'unit' => 'pinch']),
+            ],
+            'steps' => array_fill(0, 35, 'Stir.'),
+        ]))->draft('a long recipe', MealDraft::empty());
+
+        self::assertSame(str_repeat('a', 120), $reply->draft->name);
+        self::assertNull($reply->draft->servings);
+        self::assertCount(40, $reply->draft->ingredients);
+        self::assertEquals(new DraftIngredient('Egg', null, 'egg'), $reply->draft->ingredients[0]);
+        self::assertCount(30, $reply->draft->steps);
+    }
+
+    /** @return iterable<string, array{MockResponse}> */
+    public static function badDrafts(): iterable
+    {
+        yield 'another tool' => [self::toolCall('answer', ['message' => 'Hi', 'language' => 'en'])];
+        yield 'no message' => [self::toolCall('draft', ['changed' => true, 'ingredients' => [], 'steps' => []])];
+        yield 'ingredients not a list' => [self::drafted(['ingredients' => 'egg', 'steps' => []])];
+    }
+
+    #[DataProvider('badDrafts')]
+    public function testADraftWithoutAUsableCallIsUnavailable(MockResponse $response): void
+    {
+        $this->expectException(ChefUnavailable::class);
+        $this->chef($response)->draft('pancakes', MealDraft::empty());
+    }
+
+    public function testADraftRateLimitIsBusy(): void
+    {
+        $this->expectException(ChefBusy::class);
+        $this->chef(new MockResponse('{}', ['http_code' => 429]))->draft('pancakes', MealDraft::empty());
     }
 }
