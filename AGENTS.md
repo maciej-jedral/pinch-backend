@@ -36,10 +36,14 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
 - **Assistant** (the chef, `../docs/domain/domain-model.md` → Assistant): `POST /api/chef` in
   `Assistant\UI\Http\ChefController` takes multipart `audio` (WebM/MP4, ≤ 1 MB, else `413`) or JSON
   `{"text"}` (1–200 chars), else `400`; answers `{heard, actions: [{type: "searchMeals", mealIds}],
-  message: null}`. Use case `AskChef` over ports `SpeechToText`, `Chef`, `MealCatalog`; the controller
-  checks `ChefUsagePolicy` first. Bindings in `config/services.yaml`: Groq adapters
+  message: null, language: null}`. With a `mealId` (and optional `history`: list of `{heard, message}`,
+  ≤ 20, each ≤ 1000 chars, else `400`; in multipart a JSON string) the Ask is about that Meal (spec 0006):
+  unknown Meal `404`, else `{heard, actions: [], message, language: "pl"|"en"}`. Use cases `AskChef`
+  (search) and `AskChefAboutMeal` (sees the latest `chef.history_exchanges` Exchanges, a parameter in
+  `services.yaml`, default 3) over ports `SpeechToText`, `Chef` (`ask`, `answer`), `MealCatalog`
+  (`outlines`, `recipe`); the controller checks `ChefUsagePolicy` first. Bindings in `config/services.yaml`: Groq adapters
   (`Infrastructure/Groq`, sharing `GroqApi`: key, timeouts, `429` → `ChefBusy`, other failures →
-  `ChefUnavailable`), `NutritionMealCatalog` (calls `Nutrition\Application\ListMealOutlines`, the only
+  `ChefUnavailable`), `NutritionMealCatalog` (calls `Nutrition\Application\ListMealOutlines` and `GetMeal`, the only
   crossing), `IpRateLimitPolicy` (10 a minute sliding, 20 a day fixed, per client IP, in the app cache;
   `config/packages/rate_limiter.yaml`). Errors: `429` (our limit or Groq's), `503` (no key or Groq
   failed; the reason is logged, never returned). Env: `GROQ_API_KEY` (empty = chef off),
