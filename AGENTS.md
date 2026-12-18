@@ -41,8 +41,8 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
   `422`) runs `AddFood`: a Food of that name (ignoring case) → `200`, the chef not asked; otherwise
   `AddingPolicy` → port `NutrientEstimator` (`GroqNutrientEstimator`: the chat model, one `estimate` tool
   call; null = not a food → `422 {"error":"notFood"}`) → bounds no real food breaks (amounts ≥ 0, energy ≤
-  900, sugar ≤ carbohydrate, protein + carbohydrate + fat + fibre ≤ 100, at most 3 Measures, the Food's
-  own rules; broken → `503`, logged) → the estimated name matched again (`200`) → stored (`201`; a Food of that name stored meanwhile, seen as
+  900, sugar ≤ carbohydrate, protein + carbohydrate + fat + fibre ≤ 100, the Food's own rules; broken →
+  `503`, logged; a Measure the Food refuses is left out, at most 3 kept) → the estimated name matched again (`200`) → stored (`201`; a Food of that name stored meanwhile, seen as
   `Platform\Application\UniqueViolation` from the `Transaction`, → `200`). The body
   adds `per100` by Nutrient code. Nutrient Amounts in a request are ignored. `POST /api/meals {name,
   servings, ingredients: [{foodId, amount, measureId?}], steps}` runs `AddMeal`: caps (name ≤ 120,

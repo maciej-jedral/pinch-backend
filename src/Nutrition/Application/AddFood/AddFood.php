@@ -117,12 +117,24 @@ final class AddFood
                 $per100 = $per100->with($nutrient, $amounts[$nutrient->code()]);
             }
         }
-        $measures = array_map(fn(array $measure): array => ['id' => $this->ids->next()] + $measure, \array_slice($estimate->measures, 0, self::MAX_MEASURES));
-
         try {
-            return new Food($this->ids->next(), $name, $estimate->unit, $per100, $measures);
+            $food = new Food($this->ids->next(), $name, $estimate->unit, $per100);
         } catch (RuleViolation $violation) {
             throw new EstimateRejected($violation->getMessage(), previous: $violation);
         }
+        // Measures are extras: one the Food refuses (named after a unit, blank, twice, of nothing) is left out.
+        $kept = 0;
+        foreach ($estimate->measures as $measure) {
+            if (self::MAX_MEASURES === $kept) {
+                break;
+            }
+            try {
+                $food->addMeasure($this->ids->next(), $measure['name'], $measure['amount']);
+                ++$kept;
+            } catch (RuleViolation) {
+            }
+        }
+
+        return $food;
     }
 }

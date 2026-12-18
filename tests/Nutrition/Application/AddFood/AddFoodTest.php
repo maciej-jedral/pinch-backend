@@ -107,6 +107,26 @@ final class AddFoodTest extends TestCase
         self::assertCount(3, $this->add('egg')->food['measures']);
     }
 
+    /** Measures are extras: one the Food refuses is left out, and the Food is stored with the rest. */
+    public function testAMeasureTheFoodRefusesIsLeftOut(): void
+    {
+        $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate('Maple syrup', Unit::Millilitre, self::per100(), [
+            ['name' => 'ml', 'amount' => 1.0],
+            ['name' => 'tbsp', 'amount' => 15.0],
+            ['name' => ' ', 'amount' => 5.0],
+            ['name' => 'cup', 'amount' => 0.0],
+            ['name' => 'Tbsp', 'amount' => 20.0],
+            ['name' => 'tsp', 'amount' => 5.0],
+            ['name' => 'cup', 'amount' => 240.0],
+            ['name' => 'bottle', 'amount' => 250.0],
+        ]);
+
+        $added = $this->add('maple syrup');
+
+        self::assertTrue($added->created);
+        self::assertSame(['tbsp', 'tsp', 'cup'], array_column($added->food['measures'], 'name'));
+    }
+
     public function testSomethingThatIsNotAFoodIsRefused(): void
     {
         $this->estimator->estimate = static fn(): ?FoodEstimate => null;
@@ -196,9 +216,6 @@ final class AddFoodTest extends TestCase
         yield 'over 900 kcal' => [self::per100(['energy' => 901.0])];
         yield 'more sugar than carbohydrate' => [self::per100(['sugar' => 34.0])];
         yield 'over 100 g of macronutrients' => [self::per100(['protein' => 30.0, 'carbohydrate' => 50.0, 'fat' => 20.0, 'fibre' => 0.5])];
-        yield 'a Measure named after a unit' => [self::per100(), [['name' => 'g', 'amount' => 1.0]]];
-        yield 'a Measure of nothing' => [self::per100(), [['name' => 'clove', 'amount' => 0.0]]];
-        yield 'two Measures with one name' => [self::per100(), [['name' => 'clove', 'amount' => 5.0], ['name' => 'Clove', 'amount' => 6.0]]];
         yield 'a blank name' => [self::per100(), [], ' '];
         yield 'a name over 80 characters' => [self::per100(), [], str_repeat('a', 81)];
     }
