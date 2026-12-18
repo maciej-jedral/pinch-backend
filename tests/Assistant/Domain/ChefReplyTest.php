@@ -6,6 +6,7 @@ namespace App\Tests\Assistant\Domain;
 
 use App\Assistant\Domain\Action;
 use App\Assistant\Domain\ChefReply;
+use App\Assistant\Domain\Exchange;
 use App\Assistant\Domain\SearchMeals;
 use PHPUnit\Framework\TestCase;
 
@@ -49,5 +50,33 @@ final class ChefReplyTest extends TestCase
 
         self::assertSame('', $reply->heard());
         self::assertSame([], $reply->actions());
+        self::assertNull($reply->message());
+        self::assertNull($reply->language());
+    }
+
+    public function testASearchHasNoMessage(): void
+    {
+        $reply = new ChefReply('egg', [new SearchMeals(['m1'])]);
+
+        self::assertNull($reply->message());
+        self::assertNull($reply->language());
+    }
+
+    public function testAnAnswerHasAMessageInALanguageAndNoActions(): void
+    {
+        $reply = ChefReply::answer('co zamiast śmietany?', 'Jogurt grecki, tylko nie gotuj go.', 'pl');
+
+        self::assertSame('co zamiast śmietany?', $reply->heard());
+        self::assertSame([], $reply->actions());
+        self::assertSame('Jogurt grecki, tylko nie gotuj go.', $reply->message());
+        self::assertSame('pl', $reply->language());
+    }
+
+    public function testAnExchangeHoldsWhatWasHeardAndTheAnswer(): void
+    {
+        $exchange = new Exchange('how long?', 'About ten minutes.');
+
+        self::assertSame('how long?', $exchange->heard);
+        self::assertSame('About ten minutes.', $exchange->message);
     }
 }

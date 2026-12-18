@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Assistant\Infrastructure\Nutrition;
 
 use App\Assistant\Application\MealOutline;
+use App\Assistant\Application\MealRecipe;
 use App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog;
+use App\Nutrition\Application\GetMeal\GetMeal;
 use App\Nutrition\Application\ListMealOutlines\ListMealOutlines;
 use App\Nutrition\Domain\Meal\Meal;
 use App\Nutrition\Domain\Meal\Preparation;
@@ -17,11 +19,15 @@ use App\Tests\Nutrition\Infrastructure\DatabaseTestCase;
 
 final class NutritionMealCatalogTest extends DatabaseTestCase
 {
-    public function testOutlinesEveryMealFromNutrition(): void
+    private Meal $meal;
+    private NutritionMealCatalog $catalog;
+
+    protected function setUp(): void
     {
+        parent::setUp();
         $egg = self::food('Egg', [143, 13, 0.7, 0.4, 9.5, 0]);
         $toast = self::food('Toast', [265, 9, 49, 5, 3.2, 2.7]);
-        $meal = new Meal(Fixtures::id(), 'Egg on toast', 1, new Preparation(['Fry the egg.']), [
+        $meal = $this->meal = new Meal(Fixtures::id(), 'Egg on toast', 1, new Preparation(['Fry the egg.']), [
             ['id' => Fixtures::id(), 'food' => $toast, 'amount' => 40.0],
             ['id' => Fixtures::id(), 'food' => $egg, 'amount' => 50.0],
         ]);
@@ -34,8 +40,29 @@ final class NutritionMealCatalogTest extends DatabaseTestCase
         });
         self::entityManager()->clear();
 
-        $catalog = new NutritionMealCatalog(new ListMealOutlines($meals));
+        $this->catalog = new NutritionMealCatalog(new ListMealOutlines($meals), new GetMeal($meals));
+    }
 
-        self::assertEquals([new MealOutline($meal->id(), 'Egg on toast', ['Toast', 'Egg'])], $catalog->outlines());
+    public function testOutlinesEveryMealFromNutrition(): void
+    {
+        self::assertEquals([new MealOutline($this->meal->id(), 'Egg on toast', ['Toast', 'Egg'])], $this->catalog->outlines());
+    }
+
+    public function testGivesOneMealsRecipeAsLines(): void
+    {
+        $recipe = $this->catalog->recipe($this->meal->id());
+
+        self::assertInstanceOf(MealRecipe::class, $recipe);
+        self::assertSame('Egg on toast', $recipe->name);
+        self::assertSame(1, $recipe->servings);
+        self::assertSame(['40 g Toast', '50 g Egg'], $recipe->ingredients);
+        self::assertSame(['Fry the egg.'], $recipe->steps);
+        self::assertContains('Energy: 177.5 kcal', $recipe->nutrition);
+    }
+
+    public function testNoRecipeForAnUnknownMeal(): void
+    {
+        self::assertNull($this->catalog->recipe(Fixtures::id()));
+        self::assertNull($this->catalog->recipe('not-a-uuid'));
     }
 }

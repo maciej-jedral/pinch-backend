@@ -7,6 +7,8 @@ namespace App\Tests\Assistant\Infrastructure\Groq;
 use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\MealOutline;
+use App\Assistant\Application\MealRecipe;
+use App\Assistant\Domain\Exchange;
 use App\Assistant\Domain\SearchMeals;
 use App\Assistant\Infrastructure\Groq\GroqApi;
 use App\Assistant\Infrastructure\Groq\GroqChef;
@@ -132,5 +134,65 @@ final class GroqChefTest extends TestCase
         } catch (ChefUnavailable) {
             self::assertSame([], $this->requests);
         }
+    }
+
+    private static function carbonara(): MealRecipe
+    {
+        return new MealRecipe('Spaghetti carbonara', 2, ['200 g Spaghetti', '2 Egg'], ['Boil the pasta.', 'Stir in the eggs off the heat.'], ['Energy: 520 kcal']);
+    }
+
+    public function testAnAnswerSendsTheRecipeTheConversationAndTheQuestion(): void
+    {
+        $this->chef(self::toolCall('answer', ['message' => 'Ten minutes.', 'language' => 'en']))
+            ->answer('and the pasta?', self::carbonara(), [new Exchange('how many eggs?', 'Two, like the recipe says.')]);
+
+        $body = json_decode((string) $this->requests[0]['options']['body'], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame('required', $body['tool_choice']);
+        self::assertSame(['answer'], array_map(static fn(array $tool): string => $tool['function']['name'], $body['tools']));
+        self::assertSame('system', $body['messages'][0]['role']);
+        foreach (['Meal: Spaghetti carbonara', 'Serves: 2', '- 200 g Spaghetti', '2. Stir in the eggs off the heat.', '- Energy: 520 kcal'] as $line) {
+            self::assertStringContainsString($line, $body['messages'][0]['content']);
+        }
+        self::assertSame([
+            ['role' => 'user', 'content' => 'how many eggs?'],
+            ['role' => 'assistant', 'content' => 'Two, like the recipe says.'],
+            ['role' => 'user', 'content' => 'and the pasta?'],
+        ], \array_slice($body['messages'], 1));
+    }
+
+    public function testTheAnswerCallBecomesAMessageInItsLanguage(): void
+    {
+        $reply = $this->chef(self::toolCall('answer', ['message' => ' Jogurt grecki, byle nie wrzący. ', 'language' => 'pl']))
+            ->answer('co zamiast śmietany?', self::carbonara(), []);
+
+        self::assertSame('co zamiast śmietany?', $reply->heard());
+        self::assertSame('Jogurt grecki, byle nie wrzący.', $reply->message());
+        self::assertSame('pl', $reply->language());
+        self::assertSame([], $reply->actions());
+    }
+
+    /** @return iterable<string, array{MockResponse}> */
+    public static function badAnswers(): iterable
+    {
+        yield 'no tool call' => [new MockResponse('{"choices":[{"message":{"content":"Hi!"}}]}')];
+        yield 'another tool' => [self::toolCall('search_meals', ['meal_ids' => []])];
+        yield 'empty message' => [self::toolCall('answer', ['message' => ' ', 'language' => 'en'])];
+        yield 'unknown language' => [self::toolCall('answer', ['message' => 'Hallo', 'language' => 'de'])];
+        yield 'no language' => [self::toolCall('answer', ['message' => 'Hi'])];
+        yield 'server error' => [new MockResponse('oops', ['http_code' => 500])];
+    }
+
+    #[DataProvider('badAnswers')]
+    public function testAnAnswerWithoutAUsableCallIsUnavailable(MockResponse $response): void
+    {
+        $this->expectException(ChefUnavailable::class);
+        $this->chef($response)->answer('egg?', self::carbonara(), []);
+    }
+
+    public function testAnAnswerRateLimitIsBusy(): void
+    {
+        $this->expectException(ChefBusy::class);
+        $this->chef(new MockResponse('{}', ['http_code' => 429]))->answer('egg?', self::carbonara(), []);
     }
 }
