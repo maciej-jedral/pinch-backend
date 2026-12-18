@@ -55,13 +55,22 @@ Symfony 7.4 / PHP 8.4 on FrankenPHP. Read the meta repo's `AGENTS.md` first. Dec
   `{"text"}` (1–200 chars), else `400`; answers `{heard, actions: [{type: "searchMeals", mealIds}],
   message: null, language: null}`. With a `mealId` (and optional `history`: list of `{heard, message}`,
   ≤ 20, each ≤ 1000 chars, else `400`; in multipart a JSON string) the Ask is about that Meal (spec 0006):
-  unknown Meal `404`, else `{heard, actions: [], message, language: "pl"|"en"}`. Use cases `AskChef`
+  unknown Meal `404`, else `{heard, actions: [], message, language: "pl"|"en"}`. `POST /api/chef/meal-draft`
+  (spec 0008) takes the same Ask (text 1–4000 chars for an empty draft, 1–300 otherwise) and a Meal Draft
+  `draft` (`{name, servings, ingredients: [{food, amount, unit}], steps}`, the 0007 caps plus food 1–80 and
+  unit ≤ 40 chars; in multipart a JSON string; read and written by `UI/Http/MealDraftJson`, else `400`);
+  answers `{heard, message, draft}` where each Ingredient adds `foodId`, `measureId` and `metric`
+  (`{amount, unit: g|ml}` or null). Use case `DraftMeal`: `Chef::draft` (one `draft` tool call with the
+  form as JSON in the prompt; `changed: false` → the sent draft back), then port `FoodCatalog`
+  (`NutritionFoodCatalog` over `Nutrition\Application\FindFoods`) matches names ignoring case and
+  `DraftIngredient::matchedTo` resolves the unit (the Food's unit, a Measure by name, else `metric` in
+  the Food's unit, else no amount); unmatched Ingredients stay as the chef wrote them. Use cases `AskChef`
   (search) and `AskChefAboutMeal` (sees the latest `chef.history_exchanges` Exchanges, a parameter in
-  `services.yaml`, default 3) over ports `SpeechToText`, `Chef` (`ask`, `answer`), `MealCatalog`
+  `services.yaml`, default 3) over ports `SpeechToText`, `Chef` (`ask`, `answer`, `draft`), `MealCatalog`
   (`outlines`, `recipe`); the controller checks `ChefUsagePolicy` first. Bindings in `config/services.yaml`: Groq adapters
   (`Infrastructure/Groq`, over Platform's `GroqApi`, mapping its failures to `ChefBusy` /
-  `ChefUnavailable`), `NutritionMealCatalog` (calls `Nutrition\Application\ListMealOutlines` and `GetMeal`, the only
-  crossing), `IpRateLimitPolicy` (10 a minute sliding, 20 a day fixed, per client IP, in the app cache;
+  `ChefUnavailable`), `NutritionMealCatalog` (calls `Nutrition\Application\ListMealOutlines` and `GetMeal`) and
+  `NutritionFoodCatalog` (`FindFoods`), the only crossings; `IpRateLimitPolicy` (10 a minute sliding, 20 a day fixed, per client IP, in the app cache;
   `config/packages/rate_limiter.yaml`). Errors: `429` (our limit or Groq's), `503` (no key or Groq
   failed; the reason is logged, never returned). Env: `GROQ_API_KEY` (empty = chef off),
   `GROQ_CHAT_MODEL` (`openai/gpt-oss-120b`), `GROQ_TRANSCRIPTION_MODEL` (`whisper-large-v3-turbo`).

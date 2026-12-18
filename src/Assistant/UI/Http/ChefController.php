@@ -11,10 +11,12 @@ use App\Assistant\Application\Caller;
 use App\Assistant\Application\ChefBusy;
 use App\Assistant\Application\ChefUnavailable;
 use App\Assistant\Application\ChefUsagePolicy;
+use App\Assistant\Application\DraftMeal;
 use App\Assistant\Application\MealNotFound;
 use App\Assistant\Domain\Action;
 use App\Assistant\Domain\ChefReply;
 use App\Assistant\Domain\Exchange;
+use App\Assistant\Domain\InvalidMealDraft;
 use App\Assistant\Domain\SearchMeals;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -26,7 +28,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * Ask the chef: a recording (multipart, field "audio") or JSON {"text": "…"}; answered with a Chef Reply.
  * With a "mealId" (and the Conversation so far as "history"; in multipart a JSON string) the Ask is about
- * that Meal and is answered in words; without one it searches Meals.
+ * that Meal and is answered in words; without one it searches Meals. At /chef/meal-draft the Ask fills or
+ * changes the Meal Draft sent with it ("draft"; in multipart a JSON string), answered with the whole draft.
  */
 #[Route('/api')]
 final class ChefController
@@ -36,11 +39,14 @@ final class ChefController
     private const array AUDIO_TYPES = ['audio/webm', 'video/webm', 'audio/mp4', 'video/mp4', 'audio/x-m4a'];
     private const int MAX_EXCHANGES = 20;
     private const int MAX_EXCHANGE_LENGTH = 1000;
+    /** A whole recipe may be pasted into an empty draft; a change to a filled one is short. */
+    private const int MAX_RECIPE_LENGTH = 4000;
+    private const int MAX_CHANGE_LENGTH = 300;
 
     #[Route('/chef', name: 'app_chef_ask', methods: ['POST'])]
     public function ask(Request $request, ChefUsagePolicy $policy, AskChef $askChef, AskChefAboutMeal $askChefAboutMeal, ?LoggerInterface $logger = null): JsonResponse
     {
-        $ask = self::readAsk($request);
+        $ask = self::readAsk($request, self::MAX_TEXT_LENGTH);
         if ($ask instanceof JsonResponse) {
             return $ask;
         }
@@ -68,8 +74,41 @@ final class ChefController
         }
     }
 
+    #[Route('/chef/meal-draft', name: 'app_chef_meal_draft', methods: ['POST'])]
+    public function draft(Request $request, ChefUsagePolicy $policy, DraftMeal $draftMeal, ?LoggerInterface $logger = null): JsonResponse
+    {
+        try {
+            if ('json' === $request->getContentTypeFormat()) {
+                $body = json_decode($request->getContent(), true);
+                $draft = MealDraftJson::read(\is_array($body) ? ($body['draft'] ?? null) : null);
+            } else {
+                $draft = MealDraftJson::read(json_decode((string) $request->request->get('draft'), true));
+            }
+        } catch (InvalidMealDraft $e) {
+            return self::error($e->getMessage(), Response::HTTP_BAD_REQUEST);
+        }
+        $ask = self::readAsk($request, $draft->isEmpty() ? self::MAX_RECIPE_LENGTH : self::MAX_CHANGE_LENGTH);
+        if ($ask instanceof JsonResponse) {
+            return $ask;
+        }
+
+        if (!$policy->allow(new Caller($request->getClientIp() ?? 'unknown'))) {
+            return self::error('Too many requests to the chef. Try again later.', Response::HTTP_TOO_MANY_REQUESTS);
+        }
+
+        try {
+            return new JsonResponse(MealDraftJson::reply($draftMeal($ask, $draft)));
+        } catch (ChefBusy) {
+            return self::error('Too many requests to the chef. Try again later.', Response::HTTP_TOO_MANY_REQUESTS);
+        } catch (ChefUnavailable $e) {
+            $logger?->warning('The chef is unavailable: {reason}', ['reason' => $e->getMessage()]);
+
+            return self::error('The chef is unavailable.', Response::HTTP_SERVICE_UNAVAILABLE);
+        }
+    }
+
     /** The Ask in the request, or the error response for a request that isn't one. */
-    private static function readAsk(Request $request): Audio|string|JsonResponse
+    private static function readAsk(Request $request, int $maxTextLength): Audio|string|JsonResponse
     {
         $audio = $request->files->get('audio');
         if ($audio instanceof UploadedFile) {
@@ -82,7 +121,7 @@ final class ChefController
                 return new Audio((string) file_get_contents($audio->getPathname()), $audio->getClientMimeType());
             }
 
-            return self::badRequest();
+            return self::badRequest($maxTextLength);
         }
 
         if ('json' === $request->getContentTypeFormat()) {
@@ -91,13 +130,13 @@ final class ChefController
             if (\is_string($text)) {
                 $text = trim($text);
                 $length = mb_strlen($text);
-                if ($length >= 1 && $length <= self::MAX_TEXT_LENGTH) {
+                if ($length >= 1 && $length <= $maxTextLength) {
                     return $text;
                 }
             }
         }
 
-        return self::badRequest();
+        return self::badRequest($maxTextLength);
     }
 
     /**
@@ -159,9 +198,9 @@ final class ChefController
         };
     }
 
-    private static function badRequest(): JsonResponse
+    private static function badRequest(int $maxTextLength): JsonResponse
     {
-        return self::error('Send an audio file or a text of 1 to 200 characters.', Response::HTTP_BAD_REQUEST);
+        return self::error(\sprintf('Send an audio file or a text of 1 to %d characters.', $maxTextLength), Response::HTTP_BAD_REQUEST);
     }
 
     private static function badMeal(): JsonResponse

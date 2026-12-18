@@ -28,6 +28,7 @@ services:
     App\Assistant\Application\SpeechToText: '@App\Assistant\Infrastructure\Groq\GroqSpeechToText'
     App\Assistant\Application\Chef: '@App\Assistant\Infrastructure\Groq\GroqChef'
     App\Assistant\Application\MealCatalog: '@App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog'
+    App\Assistant\Application\FoodCatalog: '@App\Assistant\Infrastructure\Nutrition\NutritionFoodCatalog'
     App\Assistant\Application\ChefUsagePolicy: '@App\Assistant\Infrastructure\UsagePolicy\IpRateLimitPolicy'
     # Adding to the cookbook (spec 0007): new Foods estimated by the chef's model, per-IP day limits.
     App\Nutrition\Application\AddFood\NutrientEstimator: '@App\Nutrition\Infrastructure\Groq\GroqNutrientEstimator'
