@@ -9,6 +9,10 @@ use App\Platform\Application\UniqueViolation;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 
+/**
+ * Doctrine closes the EntityManager when the work fails. Queries still run on it, so a caller can read
+ * after a UniqueViolation (tested); writing again in the same request would need a reset manager.
+ */
 final class DoctrineTransaction implements Transaction
 {
     public function __construct(
