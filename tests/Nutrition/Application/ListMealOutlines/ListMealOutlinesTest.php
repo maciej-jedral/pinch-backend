@@ -6,6 +6,7 @@ namespace App\Tests\Nutrition\Application\ListMealOutlines;
 
 use App\Nutrition\Application\ListMealOutlines\ListMealOutlines;
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Meal\Meal;
 use App\Nutrition\Domain\Meal\Preparation;
 use App\Nutrition\Infrastructure\Persistence\DoctrineFoodRepository;
@@ -18,7 +19,7 @@ final class ListMealOutlinesTest extends DatabaseTestCase
 {
     public function testListsEachMealWithItsFoodNamesInIngredientOrder(): void
     {
-        $egg = self::food('Egg', [143, 13, 0.7, 0.4, 9.5, 0]);
+        $egg = self::food('Egg', [143, 13, 0.7, 0.4, 9.5, 0], categories: [FoodCategory::Egg]);
         $eggs = $egg->addMeasure(Fixtures::id(), 'egg', 50.0);
         $spaghetti = self::food('Spaghetti', [359, 13, 71, 3.5, 1.5, 3]);
         $oats = self::food('Oats', [379, 13, 67, 1, 6.5, 10]);
@@ -33,8 +34,8 @@ final class ListMealOutlinesTest extends DatabaseTestCase
         $outlines = (new ListMealOutlines(new DoctrineMealRepository(self::entityManager())))();
 
         self::assertSame([
-            ['id' => $porridge->id(), 'name' => 'apple porridge', 'foods' => ['Oats']],
-            ['id' => $carbonara->id(), 'name' => 'Spaghetti carbonara', 'foods' => ['Spaghetti', 'Egg']],
+            ['id' => $porridge->id(), 'name' => 'apple porridge', 'diet' => 'vegan', 'foods' => ['Oats']],
+            ['id' => $carbonara->id(), 'name' => 'Spaghetti carbonara', 'diet' => 'vegetarian', 'foods' => ['Spaghetti', 'Egg']],
         ], $outlines);
     }
 
@@ -51,7 +52,7 @@ final class ListMealOutlinesTest extends DatabaseTestCase
 
         $outlines = (new ListMealOutlines(new DoctrineMealRepository(self::entityManager())))();
 
-        self::assertSame([['id' => $roux->id(), 'name' => 'Roux', 'foods' => ['Butter', 'Flour']]], $outlines);
+        self::assertSame([['id' => $roux->id(), 'name' => 'Roux', 'diet' => 'vegan', 'foods' => ['Butter', 'Flour']]], $outlines);
     }
 
     public function testListsNothingWithoutMeals(): void

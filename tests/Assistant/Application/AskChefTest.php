@@ -24,8 +24,8 @@ final class AskChefTest extends TestCase
         $this->speech = new FakeSpeechToText();
         $this->chef = new FakeChef();
         $catalog = new FakeMealCatalog([
-            new MealOutline('m1', 'Spaghetti carbonara', ['Spaghetti', 'Egg']),
-            new MealOutline('m2', 'Overnight oats', ['Oats', 'Milk']),
+            new MealOutline('m1', 'Spaghetti carbonara', ['Spaghetti', 'Egg'], null),
+            new MealOutline('m2', 'Overnight oats', ['Oats', 'Milk'], 'vegetarian'),
         ]);
         $this->askChef = new AskChef($this->speech, $this->chef, $catalog);
     }

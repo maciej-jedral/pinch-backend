@@ -48,8 +48,9 @@ final class GroqChefTest extends TestCase
     private static function meals(): array
     {
         return [
-            new MealOutline('id-carbonara', 'Spaghetti carbonara', ['Spaghetti', 'Egg']),
-            new MealOutline('id-oats', 'Overnight oats', ['Oats', 'Milk']),
+            new MealOutline('id-carbonara', 'Spaghetti carbonara', ['Spaghetti', 'Egg'], null),
+            new MealOutline('id-oats', 'Overnight oats', ['Oats', 'Milk'], 'vegetarian'),
+            new MealOutline('id-pasta', 'Tomato & garlic pasta', ['Spaghetti', 'Garlic'], 'vegan'),
         ];
     }
 
@@ -69,8 +70,10 @@ final class GroqChefTest extends TestCase
         self::assertSame('required', $body['tool_choice']);
         self::assertSame(['search_meals', 'not_about_food'], array_map(static fn(array $tool): string => $tool['function']['name'], $body['tools']));
         self::assertSame('system', $body['messages'][0]['role']);
-        self::assertStringContainsString('M1 | Spaghetti carbonara | Spaghetti, Egg', $body['messages'][0]['content']);
-        self::assertStringContainsString('M2 | Overnight oats | Oats, Milk', $body['messages'][0]['content']);
+        self::assertStringContainsString('(key | name | Diet | Foods)', $body['messages'][0]['content']);
+        self::assertStringContainsString('M1 | Spaghetti carbonara | - | Spaghetti, Egg', $body['messages'][0]['content']);
+        self::assertStringContainsString('M2 | Overnight oats | vegetarian | Oats, Milk', $body['messages'][0]['content']);
+        self::assertStringContainsString('M3 | Tomato & garlic pasta | vegan | Spaghetti, Garlic', $body['messages'][0]['content']);
         self::assertSame(['role' => 'user', 'content' => 'chcę spaghetti'], $body['messages'][1]);
     }
 
@@ -139,9 +142,30 @@ final class GroqChefTest extends TestCase
         }
     }
 
-    private static function carbonara(): MealRecipe
+    /** @param 'vegan'|'vegetarian'|null $diet */
+    private static function carbonara(?string $diet = null): MealRecipe
     {
-        return new MealRecipe('Spaghetti carbonara', 2, ['200 g Spaghetti', '2 Egg'], ['Boil the pasta.', 'Stir in the eggs off the heat.'], ['Energy: 520 kcal']);
+        return new MealRecipe('Spaghetti carbonara', 2, ['200 g Spaghetti', '2 Egg'], ['Boil the pasta.', 'Stir in the eggs off the heat.'], ['Energy: 520 kcal'], $diet);
+    }
+
+    /** @param 'vegan'|'vegetarian'|null $diet */
+    #[DataProvider('dietLines')]
+    public function testAnAnswerSendsTheMealsDiet(?string $diet, string $line): void
+    {
+        $this->chef(self::toolCall('answer', ['message' => 'No.', 'language' => 'en']))
+            ->answer('is this vegan?', self::carbonara($diet), []);
+
+        $body = json_decode((string) $this->requests[0]['options']['body'], true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertStringContainsString("Serves: 2\n$line\n", $body['messages'][0]['content']);
+    }
+
+    /** @return iterable<string, array{'vegan'|'vegetarian'|null, string}> */
+    public static function dietLines(): iterable
+    {
+        yield 'vegan' => ['vegan', 'Diet: vegan'];
+        yield 'vegetarian' => ['vegetarian', 'Diet: vegetarian (not vegan)'];
+        yield 'none' => [null, 'Diet: neither vegetarian nor vegan'];
     }
 
     public function testAnAnswerSendsTheRecipeTheConversationAndTheQuestion(): void
