@@ -10,8 +10,8 @@ use App\Nutrition\Domain\RuleViolation;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A catalog item with nutrition per 100 g or 100 ml. The aggregate root of its Measures and Nutrient
- * Amounts.
+ * A catalog item with nutrition per 100 g or 100 ml and its Food Categories. The aggregate root of its
+ * Measures and Nutrient Amounts.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'food')]
@@ -26,7 +26,14 @@ class Food
     #[ORM\OneToMany(targetEntity: NutrientAmount::class, mappedBy: 'food', cascade: ['persist'])]
     private iterable $nutrientAmounts = [];
 
-    /** @param list<array{id: string, name: string, amount: float}> $measures */
+    /** @var list<string> FoodCategory codes, in category order */
+    #[ORM\Column(type: 'json')]
+    private array $categories;
+
+    /**
+     * @param list<FoodCategory>                                    $categories at least one, each at most once
+     * @param list<array{id: string, name: string, amount: float}> $measures
+     */
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(type: 'guid')]
@@ -36,6 +43,7 @@ class Food
         #[ORM\Column(length: 2, enumType: Unit::class)]
         private Unit $unit,
         Nutrition $per100,
+        array $categories,
         array $measures = [],
     ) {
         $this->name = trim($name);
@@ -47,6 +55,18 @@ class Food
                 throw new RuleViolation(\sprintf('%s does not report the Standard Nutrient "%s".', $this->name, $code));
             }
         }
+
+        if ([] === $categories) {
+            throw new RuleViolation(\sprintf('%s needs at least one Food Category.', $this->name));
+        }
+        $codes = array_map(static fn(FoodCategory $category): string => $category->value, $categories);
+        if (\count(array_unique($codes)) !== \count($codes)) {
+            throw new RuleViolation(\sprintf('%s has a Food Category more than once.', $this->name));
+        }
+        $this->categories = array_values(array_filter(
+            array_map(static fn(FoodCategory $category): string => $category->value, FoodCategory::cases()),
+            static fn(string $code): bool => \in_array($code, $codes, true),
+        ));
 
         $amounts = [];
         foreach ($per100->amounts() as ['nutrient' => $nutrient, 'amount' => $amount]) {
@@ -72,6 +92,12 @@ class Food
     public function unit(): Unit
     {
         return $this->unit;
+    }
+
+    /** @return list<FoodCategory> in category order */
+    public function categories(): array
+    {
+        return array_map(static fn(string $code): FoodCategory => FoodCategory::from($code), $this->categories);
     }
 
     public function nutritionPer100(): Nutrition
