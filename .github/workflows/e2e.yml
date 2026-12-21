@@ -1,0 +1,25 @@
+# End-to-end test of adding a Meal (spec: docs/specs/0012-e2e-tests.md in the pinch meta repo).
+# Runs pinch-frontend's reusable e2e workflow on this PR's commit against frontend main. The test
+# lives in pinch-frontend (e2e/). Draft PRs are skipped; marking one ready starts a run. A newer
+# push cancels the older run on the same PR.
+name: E2E PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: E2E
+    if: ${{ !github.event.pull_request.draft }}
+    uses: maciej-jedral/pinch-frontend/.github/workflows/e2e.yml@main
+    with:
+      backend-ref: ${{ github.event.pull_request.head.sha }}
+      frontend-ref: main
