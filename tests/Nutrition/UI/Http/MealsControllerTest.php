@@ -56,7 +56,7 @@ final class MealsControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertIsArray($list);
         self::assertCount(29, $list);
-        self::assertSame(['id', 'name'], array_keys($list[0]));
+        self::assertSame(['id', 'name', 'diet'], array_keys($list[0]));
         $names = array_column($list, 'name');
         $sorted = $names;
         usort($sorted, static fn(string $a, string $b): int => strcasecmp($a, $b));
@@ -92,6 +92,29 @@ final class MealsControllerTest extends WebTestCase
         self::assertEqualsWithDelta(75, $egg['amountPerServing'], 1e-9);
         self::assertEqualsWithDelta(107.25, $egg['nutrition'][0]['amount'], 1e-9);
         self::assertEqualsWithDelta(9.75, $egg['nutrition'][1]['amount'], 1e-9);
+    }
+
+    public function testGivesEachMealItsDiet(): void
+    {
+        $list = $this->get('/api/meals');
+        self::assertIsArray($list);
+        $diets = array_column($list, 'diet', 'name');
+
+        self::assertSame(['vegan' => 2, 'vegetarian' => 15], array_count_values(array_filter($diets)));
+        self::assertCount(12, array_filter($diets, static fn(mixed $diet): bool => null === $diet));
+        self::assertSame('vegan', $diets['Tomato & garlic pasta']);
+        self::assertSame('vegetarian', $diets['Shakshuka']);
+        self::assertNull($diets['Red lentil & coconut soup']);
+    }
+
+    public function testAMealsDetailGivesItsDiet(): void
+    {
+        $meal = $this->get('/api/meals/' . $this->carbonaraId());
+
+        self::assertIsArray($meal);
+        self::assertArrayHasKey('diet', $meal);
+        self::assertNull($meal['diet']);
+        self::assertSame(['food', 'amount', 'unit'], array_keys($meal['ingredients'][0]));
     }
 
     #[DataProvider('unknownIds')]
