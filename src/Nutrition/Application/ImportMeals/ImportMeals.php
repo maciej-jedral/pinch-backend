@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Nutrition\Application\ImportMeals;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\FoodRepository;
 use App\Nutrition\Domain\Food\Unit;
 use App\Nutrition\Domain\Meal\Meal;
@@ -19,7 +20,7 @@ use App\Platform\Application\Transaction;
 /**
  * Fills a database with no Foods or Meals from fixture data, in one transaction: everything or nothing.
  *
- * The data: `{ foods: [{ name, unit, per100: { <nutrient code>: amount }, measures: [{ name, amount }] }],
+ * The data: `{ foods: [{ name, unit, categories: [<Food Category code>], per100: { <nutrient code>: amount }, measures: [{ name, amount }] }],
  * meals: [{ name, yield, preparation: [steps], ingredients: [{ food, amount, unit }] }] }`, where an
  * Ingredient's unit is the Food's unit or the name of one of its Measures.
  *
@@ -78,6 +79,12 @@ final class ImportMeals
         $unit = Unit::tryFrom(self::string($data['unit'] ?? null, "$at: unit"))
             ?? throw new ImportRefused(\sprintf('%s: the unit must be g or ml.', $at));
 
+        $categories = array_map(
+            static fn(mixed $code): FoodCategory => FoodCategory::tryFrom(self::string($code, "$at: categories"))
+                ?? throw new ImportRefused(\sprintf('%s: unknown Food Category "%s".', $at, $code)),
+            self::list($data['categories'] ?? null, "$at: categories"),
+        );
+
         $nutrients = [];
         foreach ($this->nutrients->all() as $nutrient) {
             $nutrients[$nutrient->code()] = $nutrient;
@@ -88,7 +95,7 @@ final class ImportMeals
             $per100 = $this->rule(fn(): Nutrition => $per100->with($nutrient, self::number($amount, "$at: $code")), $at);
         }
 
-        $food = $this->rule(fn(): Food => new Food($this->ids->next(), $name, $unit, $per100), $at);
+        $food = $this->rule(fn(): Food => new Food($this->ids->next(), $name, $unit, $per100, $categories), $at);
         foreach (self::list($data['measures'] ?? [], "$at: measures") as $i => $measure) {
             $measure = self::map($measure, "$at: measures[$i]");
             $this->rule(fn() => $food->addMeasure(
