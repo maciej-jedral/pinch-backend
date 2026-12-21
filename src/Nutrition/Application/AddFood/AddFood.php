@@ -9,6 +9,7 @@ use App\Nutrition\Application\Adding\AddingPolicy;
 use App\Nutrition\Application\Adding\Caller;
 use App\Nutrition\Application\FoodView;
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\FoodRepository;
 use App\Nutrition\Domain\Nutrient\NutrientRepository;
 use App\Nutrition\Domain\Nutrient\Nutrition;
@@ -19,8 +20,8 @@ use App\Platform\Application\Transaction;
 use App\Platform\Application\UniqueViolation;
 
 /**
- * Finds a Food by name, or adds it with Nutrient Amounts estimated by the chef: the person adding it gives
- * only the name. An existing name skips the chef; the chef's own name for the Food (singular English) is
+ * Finds a Food by name, or adds it with Nutrient Amounts and Food Categories estimated by the chef: the
+ * person adding it gives only the name. An existing name skips the chef; the chef's own name for the Food (singular English) is
  * matched again before storing, so "garlic cloves" or "czosnek" find Garlic.
  */
 final class AddFood
@@ -111,6 +112,12 @@ final class AddFood
             throw new EstimateRejected(\sprintf('%s: %s g of macronutrients per 100.', $name, $mass));
         }
 
+        $categories = array_map(
+            static fn(string $code): FoodCategory => FoodCategory::tryFrom($code)
+                ?? throw new EstimateRejected(\sprintf('%s: unknown Food Category "%s".', $name, $code)),
+            $estimate->categories,
+        );
+
         $per100 = Nutrition::none();
         foreach ($this->nutrients->all() as $nutrient) {
             if (isset($amounts[$nutrient->code()])) {
@@ -118,7 +125,7 @@ final class AddFood
             }
         }
         try {
-            $food = new Food($this->ids->next(), $name, $estimate->unit, $per100);
+            $food = new Food($this->ids->next(), $name, $estimate->unit, $per100, $categories);
         } catch (RuleViolation $violation) {
             throw new EstimateRejected($violation->getMessage(), previous: $violation);
         }

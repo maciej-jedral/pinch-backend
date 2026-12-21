@@ -55,8 +55,8 @@ final class ImportMealsCommandTest extends DatabaseTestCase
 
         return [
             'foods' => [
-                ['name' => 'Egg', 'unit' => 'g', 'per100' => $per100, 'measures' => [['name' => 'egg', 'amount' => 50]]],
-                ['name' => 'Milk', 'unit' => 'ml', 'per100' => $per100, 'measures' => []],
+                ['name' => 'Egg', 'unit' => 'g', 'categories' => ['egg'], 'per100' => $per100, 'measures' => [['name' => 'egg', 'amount' => 50]]],
+                ['name' => 'Milk', 'unit' => 'ml', 'categories' => ['dairy'], 'per100' => $per100, 'measures' => []],
             ],
             'meals' => [
                 [
@@ -90,6 +90,10 @@ final class ImportMealsCommandTest extends DatabaseTestCase
             GROUP BY m.yield
             SQL);
         self::assertEqualsWithDelta(33.75, (float) $protein, 1e-9);
+        self::assertSame(['plant', 'dairy'], json_decode(
+            (string) self::connection()->fetchOne("SELECT categories FROM food WHERE name = 'Pesto'"),
+            true,
+        ));
     }
 
     public function testKeepsAnIngredientsQuantityAsGiven(): void
@@ -138,6 +142,21 @@ final class ImportMealsCommandTest extends DatabaseTestCase
 
             return $data;
         }, 'Standard Nutrient "fibre"'];
+        yield 'a Food without Categories' => [static function (array $data): array {
+            unset($data['foods'][1]['categories']);
+
+            return $data;
+        }, 'Food "Milk": categories must be a list'];
+        yield 'a Food with no Categories' => [static function (array $data): array {
+            $data['foods'][1]['categories'] = [];
+
+            return $data;
+        }, 'Milk needs at least one Food Category'];
+        yield 'a Food with an unknown Category' => [static function (array $data): array {
+            $data['foods'][1]['categories'] = ['dairy', 'cheese'];
+
+            return $data;
+        }, 'Food "Milk": unknown Food Category "cheese"'];
         yield 'two Foods with one name' => [static function (array $data): array {
             $data['foods'][1]['name'] = 'EGG';
 

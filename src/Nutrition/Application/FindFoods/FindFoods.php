@@ -17,7 +17,7 @@ final class FindFoods
     /**
      * @param list<string> $names
      *
-     * @return list<array{id: string, name: string, unit: string, measures: list<array{id: string, name: string, amount: float}>}> each Food once, in the order first named; names no Food has are left out
+     * @return list<array{id: string, name: string, unit: string, categories: list<string>, measures: list<array{id: string, name: string, amount: float}>}> each Food once, in the order first named; names no Food has are left out
      */
     public function __invoke(array $names): array
     {

@@ -73,6 +73,7 @@ final class AddFoodTest extends TestCase
         self::assertCount(1, $this->foods->foods);
         self::assertSame('Garlic', $added->food['name']);
         self::assertSame('g', $added->food['unit']);
+        self::assertSame(['plant'], $added->food['categories']);
         self::assertSame(['clove', 'head'], array_column($added->food['measures'], 'name'));
         self::assertEqualsWithDelta(
             ['energy' => 149.0, 'protein' => 6.4, 'carbohydrate' => 33.0, 'sugar' => 1.0, 'fat' => 0.5, 'fibre' => 2.1],
@@ -102,7 +103,7 @@ final class AddFoodTest extends TestCase
             ['name' => 'egg', 'amount' => 50.0],
             ['name' => 'large egg', 'amount' => 60.0],
             ['name' => 'yolk', 'amount' => 17.0],
-        ]);
+        ], ['egg']);
 
         self::assertCount(3, $this->add('egg')->food['measures']);
     }
@@ -119,7 +120,7 @@ final class AddFoodTest extends TestCase
             ['name' => 'tsp', 'amount' => 5.0],
             ['name' => 'cup', 'amount' => 240.0],
             ['name' => 'bottle', 'amount' => 250.0],
-        ]);
+        ], ['plant']);
 
         $added = $this->add('maple syrup');
 
@@ -193,11 +194,12 @@ final class AddFoodTest extends TestCase
     /**
      * @param array<string, float>                     $per100
      * @param list<array{name: string, amount: float}> $measures
+     * @param list<string>                             $categories
      */
     #[DataProvider('impossibleEstimates')]
-    public function testAnImpossibleEstimateIsNotStored(array $per100, array $measures = [], string $name = 'Garlic'): void
+    public function testAnImpossibleEstimateIsNotStored(array $per100, array $measures = [], string $name = 'Garlic', array $categories = ['plant']): void
     {
-        $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate($name, Unit::Gram, $per100, $measures);
+        $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate($name, Unit::Gram, $per100, $measures, $categories);
 
         try {
             $this->add('garlic');
@@ -207,7 +209,7 @@ final class AddFoodTest extends TestCase
         }
     }
 
-    /** @return iterable<string, array{0: array<string, float>, 1?: list<array{name: string, amount: float}>, 2?: string}> */
+    /** @return iterable<string, array{0: array<string, float>, 1?: list<array{name: string, amount: float}>, 2?: string, 3?: list<string>}> */
     public static function impossibleEstimates(): iterable
     {
         yield 'a negative amount' => [self::per100(['fat' => -0.1])];
@@ -218,13 +220,25 @@ final class AddFoodTest extends TestCase
         yield 'over 100 g of macronutrients' => [self::per100(['protein' => 30.0, 'carbohydrate' => 50.0, 'fat' => 20.0, 'fibre' => 0.5])];
         yield 'a blank name' => [self::per100(), [], ' '];
         yield 'a name over 80 characters' => [self::per100(), [], str_repeat('a', 81)];
+        yield 'no Food Categories' => [self::per100(), [], 'Garlic', []];
+        yield 'an unknown Food Category' => [self::per100(), [], 'Garlic', ['plant', 'mineral']];
+        yield 'a Food Category twice' => [self::per100(), [], 'Garlic', ['plant', 'plant']];
+    }
+
+    public function testStoresTheEstimatedCategoriesInCategoryOrder(): void
+    {
+        $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate('Pesto', Unit::Gram, self::per100(), [], ['dairy', 'plant']);
+
+        $added = $this->add('pesto');
+
+        self::assertSame(['plant', 'dairy'], $added->food['categories']);
     }
 
     public function testOneHundredGramsOfFatIsPossible(): void
     {
         $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate('Olive oil', Unit::Millilitre, [
             'energy' => 884.0, 'protein' => 0.0, 'carbohydrate' => 0.0, 'sugar' => 0.0, 'fat' => 100.0, 'fibre' => 0.0,
-        ], [['name' => 'tbsp', 'amount' => 15.0]]);
+        ], [['name' => 'tbsp', 'amount' => 15.0]], ['plant']);
 
         $added = $this->add('olive oil');
 

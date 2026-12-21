@@ -23,7 +23,7 @@ final class AskChefAboutMealTest extends TestCase
     {
         $this->speech = new FakeSpeechToText();
         $this->chef = new FakeChef();
-        $this->carbonara = new MealRecipe('Spaghetti carbonara', 2, ['200 g Spaghetti', '2 Egg'], ['Boil the pasta.'], ['Energy: 520 kcal']);
+        $this->carbonara = new MealRecipe('Spaghetti carbonara', 2, ['200 g Spaghetti', '2 Egg'], ['Boil the pasta.'], ['Energy: 520 kcal'], null);
     }
 
     private function askChef(int $historyExchanges = 3): AskChefAboutMeal

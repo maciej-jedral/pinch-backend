@@ -25,8 +25,8 @@ final class FindFoodsTest extends TestCase
         $found = (new FindFoods($foods))([' egg ', 'MILK', 'Egg', 'dragon fruit']);
 
         self::assertEquals([
-            ['id' => $egg->id(), 'name' => 'Egg', 'unit' => 'g', 'measures' => [['id' => $eggs->id(), 'name' => 'egg', 'amount' => 50.0]]],
-            ['id' => $milk->id(), 'name' => 'Milk', 'unit' => 'ml', 'measures' => []],
+            ['id' => $egg->id(), 'name' => 'Egg', 'unit' => 'g', 'categories' => ['plant'], 'measures' => [['id' => $eggs->id(), 'name' => 'egg', 'amount' => 50.0]]],
+            ['id' => $milk->id(), 'name' => 'Milk', 'unit' => 'ml', 'categories' => ['plant'], 'measures' => []],
         ], $found);
     }
 

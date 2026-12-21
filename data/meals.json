@@ -3,6 +3,9 @@
     {
       "name": "Apple",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 52,
         "protein": 0.3,
@@ -21,6 +24,9 @@
     {
       "name": "Avocado",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 160,
         "protein": 2,
@@ -39,6 +45,9 @@
     {
       "name": "Bacon",
       "unit": "g",
+      "categories": [
+        "meat"
+      ],
       "per100": {
         "energy": 417,
         "protein": 13,
@@ -57,6 +66,9 @@
     {
       "name": "Banana",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 89,
         "protein": 1.1,
@@ -75,6 +87,9 @@
     {
       "name": "Basil",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 23,
         "protein": 3.2,
@@ -93,6 +108,9 @@
     {
       "name": "Beef mince",
       "unit": "g",
+      "categories": [
+        "meat"
+      ],
       "per100": {
         "energy": 250,
         "protein": 17,
@@ -106,6 +124,9 @@
     {
       "name": "Bell pepper",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 31,
         "protein": 1,
@@ -124,6 +145,9 @@
     {
       "name": "Black beans",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 91,
         "protein": 6,
@@ -142,6 +166,9 @@
     {
       "name": "Blueberries",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 57,
         "protein": 0.7,
@@ -155,6 +182,9 @@
     {
       "name": "Bread",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 265,
         "protein": 9,
@@ -173,6 +203,9 @@
     {
       "name": "Broccoli",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 34,
         "protein": 2.8,
@@ -191,6 +224,9 @@
     {
       "name": "Butter",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 717,
         "protein": 0.9,
@@ -209,6 +245,9 @@
     {
       "name": "Canned tomatoes",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 21,
         "protein": 1.2,
@@ -227,6 +266,9 @@
     {
       "name": "Carrot",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 41,
         "protein": 0.9,
@@ -245,6 +287,9 @@
     {
       "name": "Celery",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 16,
         "protein": 0.7,
@@ -263,6 +308,9 @@
     {
       "name": "Cheddar",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 403,
         "protein": 25,
@@ -276,6 +324,9 @@
     {
       "name": "Cherry tomatoes",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 18,
         "protein": 0.9,
@@ -294,6 +345,9 @@
     {
       "name": "Chicken breast",
       "unit": "g",
+      "categories": [
+        "meat"
+      ],
       "per100": {
         "energy": 120,
         "protein": 22.5,
@@ -307,6 +361,9 @@
     {
       "name": "Chickpeas",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 139,
         "protein": 7,
@@ -325,6 +382,9 @@
     {
       "name": "Chorizo",
       "unit": "g",
+      "categories": [
+        "meat"
+      ],
       "per100": {
         "energy": 455,
         "protein": 24,
@@ -338,6 +398,9 @@
     {
       "name": "Cinnamon",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 247,
         "protein": 4,
@@ -356,6 +419,9 @@
     {
       "name": "Coconut milk",
       "unit": "ml",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 197,
         "protein": 2,
@@ -374,6 +440,9 @@
     {
       "name": "Cream",
       "unit": "ml",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 340,
         "protein": 2,
@@ -387,6 +456,9 @@
     {
       "name": "Cucumber",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 15,
         "protein": 0.7,
@@ -405,6 +477,10 @@
     {
       "name": "Curry paste",
       "unit": "g",
+      "categories": [
+        "plant",
+        "fish"
+      ],
       "per100": {
         "energy": 130,
         "protein": 2.5,
@@ -423,6 +499,9 @@
     {
       "name": "Egg",
       "unit": "g",
+      "categories": [
+        "egg"
+      ],
       "per100": {
         "energy": 143,
         "protein": 13,
@@ -441,6 +520,10 @@
     {
       "name": "Egg noodles",
       "unit": "g",
+      "categories": [
+        "plant",
+        "egg"
+      ],
       "per100": {
         "energy": 384,
         "protein": 14,
@@ -454,6 +537,9 @@
     {
       "name": "Feta",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 264,
         "protein": 14,
@@ -467,6 +553,9 @@
     {
       "name": "Flour",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 364,
         "protein": 10,
@@ -485,6 +574,9 @@
     {
       "name": "Frozen peas",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 81,
         "protein": 5.4,
@@ -503,6 +595,9 @@
     {
       "name": "Garlic",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 149,
         "protein": 6.4,
@@ -521,6 +616,9 @@
     {
       "name": "Ginger",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 80,
         "protein": 1.8,
@@ -539,6 +637,9 @@
     {
       "name": "Greek yogurt",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 97,
         "protein": 9,
@@ -552,6 +653,9 @@
     {
       "name": "Guanciale",
       "unit": "g",
+      "categories": [
+        "meat"
+      ],
       "per100": {
         "energy": 655,
         "protein": 9,
@@ -565,6 +669,9 @@
     {
       "name": "Honey",
       "unit": "g",
+      "categories": [
+        "honey"
+      ],
       "per100": {
         "energy": 304,
         "protein": 0.3,
@@ -583,6 +690,9 @@
     {
       "name": "Kalamata olives",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 239,
         "protein": 1.6,
@@ -596,6 +706,9 @@
     {
       "name": "Kidney beans",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 100,
         "protein": 7,
@@ -614,6 +727,9 @@
     {
       "name": "Lemon",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 29,
         "protein": 1.1,
@@ -632,6 +748,9 @@
     {
       "name": "Lime",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 30,
         "protein": 0.7,
@@ -650,6 +769,10 @@
     {
       "name": "Mayonnaise",
       "unit": "g",
+      "categories": [
+        "plant",
+        "egg"
+      ],
       "per100": {
         "energy": 680,
         "protein": 1,
@@ -668,6 +791,9 @@
     {
       "name": "Milk",
       "unit": "ml",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 64,
         "protein": 3.4,
@@ -686,6 +812,9 @@
     {
       "name": "Mozzarella",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 280,
         "protein": 22,
@@ -704,6 +833,9 @@
     {
       "name": "Mushrooms",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 22,
         "protein": 3.1,
@@ -717,6 +849,9 @@
     {
       "name": "Oats",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 379,
         "protein": 13,
@@ -730,6 +865,9 @@
     {
       "name": "Olive oil",
       "unit": "ml",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 824,
         "protein": 0,
@@ -748,6 +886,9 @@
     {
       "name": "Onion",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 40,
         "protein": 1.1,
@@ -766,6 +907,9 @@
     {
       "name": "Parmesan",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 431,
         "protein": 38,
@@ -784,6 +928,9 @@
     {
       "name": "Peanut butter",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 588,
         "protein": 25,
@@ -802,6 +949,9 @@
     {
       "name": "Pecorino",
       "unit": "g",
+      "categories": [
+        "dairy"
+      ],
       "per100": {
         "energy": 387,
         "protein": 26,
@@ -820,6 +970,9 @@
     {
       "name": "Penne",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 359,
         "protein": 13,
@@ -833,6 +986,10 @@
     {
       "name": "Pesto",
       "unit": "g",
+      "categories": [
+        "plant",
+        "dairy"
+      ],
       "per100": {
         "energy": 450,
         "protein": 5,
@@ -851,6 +1008,9 @@
     {
       "name": "Potato",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 77,
         "protein": 2,
@@ -869,6 +1029,9 @@
     {
       "name": "Prawns",
       "unit": "g",
+      "categories": [
+        "fish"
+      ],
       "per100": {
         "energy": 99,
         "protein": 24,
@@ -882,6 +1045,9 @@
     {
       "name": "Quinoa",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 368,
         "protein": 14,
@@ -895,6 +1061,9 @@
     {
       "name": "Red lentils",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 358,
         "protein": 24,
@@ -908,6 +1077,9 @@
     {
       "name": "Rice",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 360,
         "protein": 7,
@@ -921,6 +1093,9 @@
     {
       "name": "Romaine lettuce",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 17,
         "protein": 1.2,
@@ -939,6 +1114,9 @@
     {
       "name": "Salmon",
       "unit": "g",
+      "categories": [
+        "fish"
+      ],
       "per100": {
         "energy": 208,
         "protein": 20,
@@ -957,6 +1135,9 @@
     {
       "name": "Soy sauce",
       "unit": "ml",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 53,
         "protein": 8,
@@ -975,6 +1156,9 @@
     {
       "name": "Spaghetti",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 359,
         "protein": 13,
@@ -988,6 +1172,9 @@
     {
       "name": "Spinach",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 23,
         "protein": 2.9,
@@ -1006,6 +1193,9 @@
     {
       "name": "Sugar",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 387,
         "protein": 0,
@@ -1024,6 +1214,9 @@
     {
       "name": "Sweet potato",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 86,
         "protein": 1.6,
@@ -1042,6 +1235,9 @@
     {
       "name": "Tofu",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 144,
         "protein": 15,
@@ -1055,6 +1251,9 @@
     {
       "name": "Tortilla",
       "unit": "g",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 310,
         "protein": 8,
@@ -1073,6 +1272,9 @@
     {
       "name": "Tuna",
       "unit": "g",
+      "categories": [
+        "fish"
+      ],
       "per100": {
         "energy": 116,
         "protein": 26,
@@ -1091,6 +1293,9 @@
     {
       "name": "Vegetable stock",
       "unit": "ml",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 5,
         "protein": 0.2,
@@ -1109,6 +1314,9 @@
     {
       "name": "White wine",
       "unit": "ml",
+      "categories": [
+        "plant"
+      ],
       "per100": {
         "energy": 82,
         "protein": 0.1,

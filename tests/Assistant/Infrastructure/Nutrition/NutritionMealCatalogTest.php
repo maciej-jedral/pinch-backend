@@ -9,6 +9,7 @@ use App\Assistant\Application\MealRecipe;
 use App\Assistant\Infrastructure\Nutrition\NutritionMealCatalog;
 use App\Nutrition\Application\GetMeal\GetMeal;
 use App\Nutrition\Application\ListMealOutlines\ListMealOutlines;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Meal\Meal;
 use App\Nutrition\Domain\Meal\Preparation;
 use App\Nutrition\Infrastructure\Persistence\DoctrineFoodRepository;
@@ -25,7 +26,7 @@ final class NutritionMealCatalogTest extends DatabaseTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $egg = self::food('Egg', [143, 13, 0.7, 0.4, 9.5, 0]);
+        $egg = self::food('Egg', [143, 13, 0.7, 0.4, 9.5, 0], categories: [FoodCategory::Egg]);
         $toast = self::food('Toast', [265, 9, 49, 5, 3.2, 2.7]);
         $meal = $this->meal = new Meal(Fixtures::id(), 'Egg on toast', 1, new Preparation(['Fry the egg.']), [
             ['id' => Fixtures::id(), 'food' => $toast, 'amount' => 40.0],
@@ -45,7 +46,7 @@ final class NutritionMealCatalogTest extends DatabaseTestCase
 
     public function testOutlinesEveryMealFromNutrition(): void
     {
-        self::assertEquals([new MealOutline($this->meal->id(), 'Egg on toast', ['Toast', 'Egg'])], $this->catalog->outlines());
+        self::assertEquals([new MealOutline($this->meal->id(), 'Egg on toast', ['Toast', 'Egg'], 'vegetarian')], $this->catalog->outlines());
     }
 
     public function testGivesOneMealsRecipeAsLines(): void
@@ -55,6 +56,7 @@ final class NutritionMealCatalogTest extends DatabaseTestCase
         self::assertInstanceOf(MealRecipe::class, $recipe);
         self::assertSame('Egg on toast', $recipe->name);
         self::assertSame(1, $recipe->servings);
+        self::assertSame('vegetarian', $recipe->diet);
         self::assertSame(['40 g Toast', '50 g Egg'], $recipe->ingredients);
         self::assertSame(['Fry the egg.'], $recipe->steps);
         self::assertContains('Energy: 177.5 kcal', $recipe->nutrition);

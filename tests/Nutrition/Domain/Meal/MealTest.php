@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Tests\Nutrition\Domain\Meal;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\Measure;
+use App\Nutrition\Domain\Meal\Diet;
 use App\Nutrition\Domain\Meal\Meal;
 use App\Nutrition\Domain\Meal\Preparation;
 use App\Nutrition\Domain\RuleViolation;
 use App\Tests\Nutrition\Domain\Fixtures;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class MealTest extends TestCase
@@ -156,5 +159,41 @@ final class MealTest extends TestCase
         new Meal(Fixtures::id(), ' ', 1, new Preparation(['Cook.']), [
             ['id' => Fixtures::id(), 'food' => $this->spaghetti, 'amount' => 200.0],
         ]);
+    }
+
+    /** @param list<list<FoodCategory>> $foods each Food's Categories */
+    #[DataProvider('diets')]
+    public function testWorksOutItsDietFromItsFoodsCategories(array $foods, ?Diet $diet): void
+    {
+        $ingredients = array_map(static fn(array $categories): array => [
+            'id' => Fixtures::id(),
+            'food' => Fixtures::food('Food', [100, 1, 1, 1, 1, 1], categories: $categories),
+            'amount' => 100.0,
+        ], $foods);
+
+        $meal = new Meal(Fixtures::id(), 'Meal', 1, new Preparation(['Cook.']), $ingredients);
+
+        self::assertSame($diet, $meal->diet());
+    }
+
+    /** @return iterable<string, array{list<list<FoodCategory>>, ?Diet}> */
+    public static function diets(): iterable
+    {
+        $plant = [FoodCategory::Plant];
+        yield 'only plants' => [[$plant, $plant], Diet::Vegan];
+        yield 'with dairy' => [[$plant, [FoodCategory::Dairy]], Diet::Vegetarian];
+        yield 'with egg' => [[$plant, [FoodCategory::Egg]], Diet::Vegetarian];
+        yield 'with honey' => [[$plant, [FoodCategory::Honey]], Diet::Vegetarian];
+        yield 'with fish' => [[$plant, [FoodCategory::Fish]], null];
+        yield 'with meat' => [[$plant, [FoodCategory::Meat]], null];
+        yield 'a plant and dairy mixture' => [[$plant, [FoodCategory::Plant, FoodCategory::Dairy]], Diet::Vegetarian];
+        yield 'a plant and fish mixture' => [[$plant, [FoodCategory::Plant, FoodCategory::Fish]], null];
+    }
+
+    public function testCarbonaraHasNoDiet(): void
+    {
+        $this->guanciale = Fixtures::food('Guanciale', [655, 9, 0, 0, 69, 0], categories: [FoodCategory::Meat]);
+
+        self::assertNull($this->carbonara()->diet());
     }
 }

@@ -22,7 +22,7 @@ final readonly class NutritionMealCatalog implements MealCatalog
     public function outlines(): array
     {
         return array_map(
-            static fn(array $meal): MealOutline => new MealOutline($meal['id'], $meal['name'], $meal['foods']),
+            static fn(array $meal): MealOutline => new MealOutline($meal['id'], $meal['name'], $meal['foods'], $meal['diet']),
             ($this->listMealOutlines)(),
         );
     }
@@ -41,6 +41,7 @@ final readonly class NutritionMealCatalog implements MealCatalog
             array_map(static fn(array $i): string => \sprintf('%s %s %s', self::number($i['amount']), $i['unit'], $i['food']), $meal['ingredients']),
             $meal['preparation'],
             array_map(static fn(array $n): string => \sprintf('%s: %s %s', $n['nutrient'], self::number($n['amount']), $n['unit']), $meal['nutritionPerServing']),
+            $meal['diet'],
         );
     }
 

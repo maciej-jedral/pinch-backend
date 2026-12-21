@@ -28,6 +28,7 @@ final class FakeNutrientEstimator implements NutrientEstimator
             Unit::Gram,
             ['energy' => 149.0, 'protein' => 6.4, 'carbohydrate' => 33.0, 'sugar' => 1.0, 'fat' => 0.5, 'fibre' => 2.1],
             [['name' => 'clove', 'amount' => 5.0], ['name' => 'head', 'amount' => 50.0]],
+            ['plant'],
         );
     }
 

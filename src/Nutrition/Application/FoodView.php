@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Nutrition\Application;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Nutrient\StandardNutrients;
 
 /** A Food as the catalog shows it. */
 final class FoodView
 {
-    /** @return array{id: string, name: string, unit: string, measures: list<array{id: string, name: string, amount: float}>} */
+    /** @return array{id: string, name: string, unit: string, categories: list<string>, measures: list<array{id: string, name: string, amount: float}>} */
     public static function catalog(Food $food): array
     {
         $measures = [];
@@ -18,10 +19,16 @@ final class FoodView
             $measures[] = ['id' => $measure->id(), 'name' => $measure->name(), 'amount' => $measure->amount()];
         }
 
-        return ['id' => $food->id(), 'name' => $food->name(), 'unit' => $food->unit()->value, 'measures' => $measures];
+        return [
+            'id' => $food->id(),
+            'name' => $food->name(),
+            'unit' => $food->unit()->value,
+            'categories' => array_map(static fn(FoodCategory $category): string => $category->value, $food->categories()),
+            'measures' => $measures,
+        ];
     }
 
-    /** @return array{id: string, name: string, unit: string, measures: list<array{id: string, name: string, amount: float}>, per100: array<string, float>} the catalog view and the Standard Nutrient Amounts per 100 of its unit, by code */
+    /** @return array{id: string, name: string, unit: string, categories: list<string>, measures: list<array{id: string, name: string, amount: float}>, per100: array<string, float>} the catalog view and the Standard Nutrient Amounts per 100 of its unit, by code */
     public static function withNutrition(Food $food): array
     {
         $per100 = [];

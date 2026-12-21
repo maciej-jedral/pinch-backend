@@ -14,7 +14,7 @@ final class ListFoods
         private readonly FoodRepository $foods,
     ) {}
 
-    /** @return list<array{id: string, name: string, unit: string, measures: list<array{id: string, name: string, amount: float}>}> by name, ignoring case */
+    /** @return list<array{id: string, name: string, unit: string, categories: list<string>, measures: list<array{id: string, name: string, amount: float}>}> by name, ignoring case */
     public function __invoke(): array
     {
         return array_map(FoodView::catalog(...), $this->foods->all());

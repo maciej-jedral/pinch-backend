@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Nutrition\Domain\Food;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\Unit;
 use App\Nutrition\Domain\Nutrient\Nutrition;
 use App\Nutrition\Domain\RuleViolation;
@@ -28,7 +29,7 @@ final class FoodTest extends TestCase
     {
         $per100 = Fixtures::per100([0, 0, 0, 0, 0, 0])->with(Fixtures::nutrient('salt'), 99.0);
 
-        $salt = new Food(Fixtures::id(), 'Salt', Unit::Gram, $per100);
+        $salt = new Food(Fixtures::id(), 'Salt', Unit::Gram, $per100, [FoodCategory::Plant]);
 
         self::assertSame(99.0, $salt->nutritionPer100()->amountOf('salt'));
     }
@@ -37,7 +38,7 @@ final class FoodTest extends TestCase
     {
         $this->expectException(RuleViolation::class);
 
-        new Food(Fixtures::id(), 'Egg', Unit::Gram, Nutrition::none()->with(Fixtures::nutrient('protein'), 13.0));
+        new Food(Fixtures::id(), 'Egg', Unit::Gram, Nutrition::none()->with(Fixtures::nutrient('protein'), 13.0), [FoodCategory::Egg]);
     }
 
     public function testRefusesABlankName(): void
@@ -117,7 +118,7 @@ final class FoodTest extends TestCase
 
     public function testTakesItsMeasuresInTheConstructor(): void
     {
-        $garlic = new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [
+        $garlic = new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [FoodCategory::Plant], [
             ['id' => Fixtures::id(), 'name' => 'clove', 'amount' => 5.0],
             ['id' => Fixtures::id(), 'name' => 'head', 'amount' => 50.0],
         ]);
@@ -130,8 +131,29 @@ final class FoodTest extends TestCase
     {
         $this->expectException(RuleViolation::class);
 
-        new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [
+        new Food(Fixtures::id(), 'Garlic', Unit::Gram, Fixtures::per100([149, 6.4, 33, 1, 0.5, 2.1]), [FoodCategory::Plant], [
             ['id' => Fixtures::id(), 'name' => 'g', 'amount' => 5.0],
         ]);
+    }
+
+    public function testKeepsItsCategoriesInCategoryOrder(): void
+    {
+        $pesto = Fixtures::food('Pesto', [450, 5, 6, 1, 45, 2], categories: [FoodCategory::Dairy, FoodCategory::Plant]);
+
+        self::assertSame([FoodCategory::Plant, FoodCategory::Dairy], $pesto->categories());
+    }
+
+    public function testRefusesNoCategories(): void
+    {
+        $this->expectException(RuleViolation::class);
+
+        Fixtures::food('Pesto', [450, 5, 6, 1, 45, 2], categories: []);
+    }
+
+    public function testRefusesACategoryTwice(): void
+    {
+        $this->expectException(RuleViolation::class);
+
+        Fixtures::food('Pesto', [450, 5, 6, 1, 45, 2], categories: [FoodCategory::Plant, FoodCategory::Plant]);
     }
 }

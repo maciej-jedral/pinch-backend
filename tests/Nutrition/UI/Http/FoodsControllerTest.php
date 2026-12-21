@@ -59,8 +59,10 @@ final class FoodsControllerTest extends WebTestCase
         usort($sorted, static fn(string $a, string $b): int => strcasecmp($a, $b));
         self::assertSame($sorted, $names);
         $egg = $list[array_search('Egg', $names, true)];
-        self::assertSame(['id', 'name', 'unit', 'measures'], array_keys($egg));
+        self::assertSame(['id', 'name', 'unit', 'categories', 'measures'], array_keys($egg));
         self::assertSame('g', $egg['unit']);
+        self::assertSame(['egg'], $egg['categories']);
+        self::assertSame(['plant', 'dairy'], $list[array_search('Pesto', $names, true)]['categories']);
         self::assertSame(['id', 'name', 'amount'], array_keys($egg['measures'][0]));
         self::assertEquals(['egg', 50], [$egg['measures'][0]['name'], $egg['measures'][0]['amount']]);
     }
@@ -71,8 +73,9 @@ final class FoodsControllerTest extends WebTestCase
 
         self::assertSame(200, $status);
         self::assertIsArray($food);
-        self::assertSame(['id', 'name', 'unit', 'measures', 'per100'], array_keys($food));
+        self::assertSame(['id', 'name', 'unit', 'categories', 'measures', 'per100'], array_keys($food));
         self::assertSame('Egg', $food['name']);
+        self::assertSame(['egg'], $food['categories']);
         self::assertEquals(['energy' => 143, 'protein' => 13, 'carbohydrate' => 0.7, 'sugar' => 0.4, 'fat' => 9.5, 'fibre' => 0], $food['per100']);
         self::assertSame([], $this->estimator->asked);
     }
@@ -139,7 +142,7 @@ final class FoodsControllerTest extends WebTestCase
     {
         $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate('Fennel', Unit::Gram, [
             'energy' => 2000.0, 'protein' => 6.4, 'carbohydrate' => 33.0, 'sugar' => 1.0, 'fat' => 0.5, 'fibre' => 2.1,
-        ], []);
+        ], [], ['plant']);
 
         [$status, $answer] = $this->request('POST', '/api/foods', ['name' => 'fennel']);
 

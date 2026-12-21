@@ -12,12 +12,12 @@ final class ListMeals
         private readonly MealRepository $meals,
     ) {}
 
-    /** @return list<array{id: string, name: string}> by name, ignoring case, then by id */
+    /** @return list<array{id: string, name: string, diet: 'vegan'|'vegetarian'|null}> by name, ignoring case, then by id */
     public function __invoke(): array
     {
         $list = [];
         foreach ($this->meals->all() as $meal) {
-            $list[] = ['id' => $meal->id(), 'name' => $meal->name()];
+            $list[] = ['id' => $meal->id(), 'name' => $meal->name(), 'diet' => $meal->diet()?->value];
         }
 
         return $list;

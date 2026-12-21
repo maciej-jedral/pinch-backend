@@ -34,7 +34,7 @@ final class DoctrineMealRepository implements MealRepository
     {
         /* @var list<Meal> */
         return $this->entityManager->createQuery(
-            'SELECT m FROM ' . Meal::class . ' m ORDER BY LOWER(m.name), m.id',
+            'SELECT m, i, f FROM ' . Meal::class . ' m JOIN m.ingredients i JOIN i.food f ORDER BY LOWER(m.name), m.id',
         )->getResult();
     }
 }

@@ -34,11 +34,15 @@ final readonly class GroqChef implements Chef
         Choose the Meals below that match the request and call search_meals with their keys, best match first.
         Judge by each Meal's name and its Foods. Understand translations, synonyms and vague wishes
         ("something light", "coś z jajkiem" = something with egg, "makaron" = pasta). Include every Meal that
-        fits and leave out those that don't (no breakfasts for a dinner, nothing with meat for a vegetarian).
+        fits and leave out those that don't (no breakfasts for a dinner).
+        Each Meal's Diet is Pinch's own judgement from what its Foods are made of: "vegan", "vegetarian" or "-"
+        for neither. For a vegan request ("wegańskie") choose only Meals marked vegan. For a vegetarian request
+        ("wegetariańskie", "bez mięsa", "no meat") choose only Meals marked vegan or vegetarian. Diet decides,
+        not the Food names: a Food may hide meat or fish (curry paste has shrimp in it).
         If the request is about food but nothing fits, call search_meals with an empty list.
         If the request is not about food or eating at all, call not_about_food.
 
-        Meals (key | name | Foods):
+        Meals (key | name | Diet | Foods):
         PROMPT;
 
     private const string MEAL_PROMPT = <<<'PROMPT'
@@ -51,7 +55,10 @@ final readonly class GroqChef implements Chef
         - language: "pl" or "en", the language of message.
 
         Be warm and light, a little funny: at most one small joke, and never at the cost of being right and useful.
-        Answer from the recipe below and from general cooking knowledge. When you give an amount, a time or a
+        Answer from the recipe below and from general cooking knowledge.
+        The Meal's Diet is Pinch's own judgement from what its Foods are made of: answer whether it is vegan or
+        vegetarian from it, never from your own reading of the Ingredients. When it is not vegan or not
+        vegetarian, you may name the Ingredients that are the reason. When you give an amount, a time or a
         temperature that is not in the recipe, say it is an estimate. You cannot change the recipe; you can suggest.
         If the question is not about this Meal, cooking it or eating it, decline in one friendly sentence and invite
         a question about the Meal.
@@ -107,7 +114,7 @@ final readonly class GroqChef implements Chef
         foreach ($meals as $i => $meal) {
             $key = 'M' . ($i + 1);
             $ids[$key] = $meal->id;
-            $lines[] = \sprintf('%s | %s | %s', $key, $meal->name, implode(', ', $meal->foods));
+            $lines[] = \sprintf('%s | %s | %s | %s', $key, $meal->name, $meal->diet ?? '-', implode(', ', $meal->foods));
         }
 
         $answer = $this->post('chat/completions', ['json' => [
@@ -325,6 +332,11 @@ final readonly class GroqChef implements Chef
         return implode("\n", [
             'Meal: ' . $meal->name,
             'Serves: ' . $meal->servings,
+            'Diet: ' . match ($meal->diet) {
+                'vegan' => 'vegan',
+                'vegetarian' => 'vegetarian (not vegan)',
+                default => 'neither vegetarian nor vegan',
+            },
             'Ingredients:',
             ...array_map(static fn(string $line): string => '- ' . $line, $meal->ingredients),
             'Preparation:',

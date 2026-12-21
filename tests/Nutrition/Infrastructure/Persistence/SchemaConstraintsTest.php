@@ -21,7 +21,7 @@ final class SchemaConstraintsTest extends DatabaseTestCase
     {
         parent::setUp();
         $sql = self::connection();
-        $sql->executeStatement("INSERT INTO food (id, name, unit) VALUES ('" . self::EGG . "', 'Egg', 'g'), ('" . self::PASTA . "', 'Pasta', 'g')");
+        $sql->executeStatement("INSERT INTO food (id, name, unit, categories) VALUES ('" . self::EGG . "', 'Egg', 'g', '[\"egg\"]'), ('" . self::PASTA . "', 'Pasta', 'g', '[\"plant\"]')");
         $sql->executeStatement("INSERT INTO measure (id, food_id, name, amount) VALUES ('" . self::EGG_MEASURE . "', '" . self::EGG . "', 'egg', 50)");
         $sql->executeStatement("INSERT INTO meal (id, name, yield, preparation) VALUES ('" . self::MEAL . "', 'Omelette', 1, '[\"Whisk.\"]')");
     }
@@ -42,7 +42,7 @@ final class SchemaConstraintsTest extends DatabaseTestCase
     {
         $this->expectException(UniqueConstraintViolationException::class);
 
-        self::connection()->executeStatement("INSERT INTO food (id, name, unit) VALUES ('01930000-0000-7000-8000-0000000000ff', 'EGG', 'g')");
+        self::connection()->executeStatement("INSERT INTO food (id, name, unit, categories) VALUES ('01930000-0000-7000-8000-0000000000ff', 'EGG', 'g', '[\"egg\"]')");
     }
 
     public function testRefusesTwoMeasuresOfAFoodWhoseNamesDifferOnlyInCase(): void

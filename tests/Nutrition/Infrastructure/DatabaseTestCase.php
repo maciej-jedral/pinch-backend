@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Nutrition\Infrastructure;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\Unit;
 use App\Nutrition\Domain\Nutrient\Nutrient;
 use App\Nutrition\Domain\Nutrient\Nutrition;
@@ -38,8 +39,11 @@ abstract class DatabaseTestCase extends KernelTestCase
         return $entityManager;
     }
 
-    /** @param array{float, float, float, float, float, float} $per100 energy, protein, carbohydrate, sugar, fat, fibre */
-    protected static function food(string $name, array $per100, Unit $unit = Unit::Gram): Food
+    /**
+     * @param array{float, float, float, float, float, float} $per100     energy, protein, carbohydrate, sugar, fat, fibre
+     * @param list<FoodCategory>                              $categories
+     */
+    protected static function food(string $name, array $per100, Unit $unit = Unit::Gram, array $categories = [FoodCategory::Plant]): Food
     {
         $nutrition = Nutrition::none();
         foreach (['energy', 'protein', 'carbohydrate', 'sugar', 'fat', 'fibre'] as $i => $code) {
@@ -48,6 +52,6 @@ abstract class DatabaseTestCase extends KernelTestCase
             $nutrition = $nutrition->with($nutrient, $per100[$i]);
         }
 
-        return new Food(Fixtures::id(), $name, $unit, $nutrition);
+        return new Food(Fixtures::id(), $name, $unit, $nutrition, $categories);
     }
 }

@@ -8,6 +8,7 @@ use App\Nutrition\Application\AddFood\EstimatorBusy;
 use App\Nutrition\Application\AddFood\EstimatorUnavailable;
 use App\Nutrition\Application\AddFood\FoodEstimate;
 use App\Nutrition\Application\AddFood\NutrientEstimator;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\Unit;
 use App\Nutrition\Domain\Nutrient\StandardNutrients;
 use App\Platform\Infrastructure\Groq\GroqApi;
@@ -16,7 +17,7 @@ use App\Platform\Infrastructure\Groq\GroqUnavailable;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * The chef's chat model estimating a Food's nutrition from its name, answering with one tool call. This
+ * The chef's chat model estimating a Food's nutrition and Food Categories from its name, answering with one tool call. This
  * only checks the answer's shape; AddFood checks whether the numbers are possible.
  */
 final readonly class GroqNutrientEstimator implements NutrientEstimator
@@ -37,6 +38,14 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
           carbohydrate does not include fibre, and sugar is part of carbohydrate.
         - measures: up to three household ways people count this Food, each with how many grams or millilitres
           one of them is ("clove" = 5, "tbsp" = 15, "cup" = 240). Never "g" or "ml". An empty list when none fit.
+        - categories: what the Food is made of, as usually sold, each at most once:
+          "plant" (vegetables, fruit, grains, pulses, nuts, seeds, oils, herbs, spices, mushrooms, sugar, salt),
+          "dairy" (milk and anything made from it: butter, cream, cheese, yogurt), "egg", "honey",
+          "fish" (fish and seafood: prawns, mussels, squid, fish sauce, anchovy) or "meat" (any animal's
+          flesh or fat, poultry, ham, sausage, gelatine, stock made from meat).
+          A mixture has every one in it: pesto is plant and dairy, mayonnaise is plant and egg, Thai curry paste
+          with shrimp paste is plant and fish, pierogi with cheese are plant, dairy and egg. Name what the usual
+          version has, not what it might have.
         PROMPT;
 
     public function __construct(
@@ -81,6 +90,20 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
             Unit::tryFrom(\is_string($arguments['unit'] ?? null) ? $arguments['unit'] : '') ?? throw new EstimatorUnavailable('Groq estimated without a unit of g or ml.'),
             self::per100($arguments['per100'] ?? null),
             self::measures($arguments['measures'] ?? null),
+            self::categories($arguments['categories'] ?? null),
+        );
+    }
+
+    /** @return list<string> as given; AddFood checks the codes */
+    private static function categories(mixed $categories): array
+    {
+        if (!\is_array($categories) || !array_is_list($categories)) {
+            throw new EstimatorUnavailable('Groq estimated without a list of categories.');
+        }
+
+        return array_map(
+            static fn(mixed $code): string => \is_string($code) ? $code : throw new EstimatorUnavailable('Groq estimated a category that is not text.'),
+            $categories,
         );
     }
 
@@ -151,8 +174,13 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
                             'required' => ['name', 'amount'],
                         ],
                     ],
+                    'categories' => [
+                        'type' => 'array',
+                        'description' => 'What the Food is made of; a mixture has several.',
+                        'items' => ['type' => 'string', 'enum' => array_map(static fn(FoodCategory $category): string => $category->value, FoodCategory::cases())],
+                    ],
                 ],
-                'required' => ['isFood', 'name', 'unit', 'per100', 'measures'],
+                'required' => ['isFood', 'name', 'unit', 'per100', 'measures', 'categories'],
             ],
         ]];
     }

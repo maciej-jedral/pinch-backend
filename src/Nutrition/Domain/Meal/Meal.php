@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Nutrition\Domain\Meal;
 
 use App\Nutrition\Domain\Food\Food;
+use App\Nutrition\Domain\Food\FoodCategory;
 use App\Nutrition\Domain\Food\Measure;
 use App\Nutrition\Domain\Nutrient\Nutrition;
 use App\Nutrition\Domain\RuleViolation;
@@ -92,6 +93,26 @@ class Meal
         usort($ingredients, static fn(Ingredient $a, Ingredient $b): int => $a->position() <=> $b->position());
 
         return $ingredients;
+    }
+
+    /** Vegan when every Food is only Plant; otherwise vegetarian when no Food is Meat or Fish; otherwise none. */
+    public function diet(): ?Diet
+    {
+        $categories = [];
+        foreach ($this->ingredients as $ingredient) {
+            foreach ($ingredient->food()->categories() as $category) {
+                $categories[$category->value] = $category;
+            }
+        }
+
+        if ([FoodCategory::Plant->value] === array_keys($categories)) {
+            return Diet::Vegan;
+        }
+        if (isset($categories[FoodCategory::Meat->value]) || isset($categories[FoodCategory::Fish->value])) {
+            return null;
+        }
+
+        return Diet::Vegetarian;
     }
 
     public function nutritionPerServing(): Nutrition
