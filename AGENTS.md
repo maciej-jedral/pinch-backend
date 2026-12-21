@@ -50,6 +50,9 @@ specs in `../docs/specs/`. Ops how-to: `README.md` → *Operations*.
   `ubuntu`, write `/opt/pinch/{compose.yml,.env}`, `pull`, `doctrine:migrations:migrate`, `up -d`, smoke
   test). Secrets in the GitHub `production` environment. `main` has a GitHub ruleset (no bypass): PR
   required, `Lint, analyse, test` must pass. AI review rules for this repo: `.github/review-rules.md`.
+- **E2E** — `.github/workflows/e2e.yml` runs pinch-frontend's reusable `e2e.yml` (check **E2E / Add a
+  Meal**) on non-draft PRs: this PR's `prod` image, migrated and loaded with `data/meals.json`, against
+  frontend `main`. The test uses seed Foods by name, so renaming or removing them breaks it.
 - **Rollback** = re-run an older run's `deploy` job only, never all jobs. Code only: write
   expand/contract migrations.
 - **Production** — TLS by Caddy in the container (`SERVER_NAME=api.pinchapp.fyi`, certs in `caddy_data`),
