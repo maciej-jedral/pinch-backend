@@ -100,7 +100,9 @@ final class MealsControllerTest extends WebTestCase
         self::assertIsArray($list);
         $diets = array_column($list, 'diet', 'name');
 
-        self::assertSame(['vegan' => 2, 'vegetarian' => 15], array_count_values(array_filter($diets)));
+        $counts = array_count_values(array_filter($diets));
+        ksort($counts);
+        self::assertSame(['vegan' => 2, 'vegetarian' => 15], $counts);
         self::assertCount(12, array_filter($diets, static fn(mixed $diet): bool => null === $diet));
         self::assertSame('vegan', $diets['Tomato & garlic pasta']);
         self::assertSame('vegetarian', $diets['Shakshuka']);
@@ -188,7 +190,7 @@ final class MealsControllerTest extends WebTestCase
         self::assertSame(['id'], array_keys($body));
         $list = $this->get('/api/meals');
         self::assertIsArray($list);
-        self::assertContains(['id' => $body['id'], 'name' => 'Scrambled eggs'], $list);
+        self::assertContains(['id' => $body['id'], 'name' => 'Scrambled eggs', 'diet' => 'vegetarian'], $list);
 
         $meal = $this->get('/api/meals/' . $body['id']);
         self::assertResponseIsSuccessful();

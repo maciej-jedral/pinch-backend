@@ -28,8 +28,8 @@ final class ListFoodsTest extends DatabaseTestCase
         $list = (new ListFoods($foods))();
 
         self::assertEquals([
-            ['id' => $egg->id(), 'name' => 'Egg', 'unit' => 'g', 'measures' => [['id' => $eggs->id(), 'name' => 'egg', 'amount' => 50.0]]],
-            ['id' => $milk->id(), 'name' => 'milk', 'unit' => 'ml', 'measures' => []],
+            ['id' => $egg->id(), 'name' => 'Egg', 'unit' => 'g', 'categories' => ['plant'], 'measures' => [['id' => $eggs->id(), 'name' => 'egg', 'amount' => 50.0]]],
+            ['id' => $milk->id(), 'name' => 'milk', 'unit' => 'ml', 'categories' => ['plant'], 'measures' => []],
         ], $list);
     }
 }

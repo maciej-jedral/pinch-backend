@@ -41,7 +41,7 @@ abstract class DatabaseTestCase extends KernelTestCase
 
     /**
      * @param array{float, float, float, float, float, float} $per100     energy, protein, carbohydrate, sugar, fat, fibre
-     * @param list<FoodCategory>                               $categories
+     * @param list<FoodCategory>                              $categories
      */
     protected static function food(string $name, array $per100, Unit $unit = Unit::Gram, array $categories = [FoodCategory::Plant]): Food
     {

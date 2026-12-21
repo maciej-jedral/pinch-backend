@@ -31,7 +31,7 @@ class Food
     private array $categories;
 
     /**
-     * @param list<FoodCategory>                                    $categories at least one, each at most once
+     * @param list<FoodCategory>                                   $categories at least one, each at most once
      * @param list<array{id: string, name: string, amount: float}> $measures
      */
     public function __construct(

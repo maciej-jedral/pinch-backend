@@ -142,7 +142,7 @@ final class FoodsControllerTest extends WebTestCase
     {
         $this->estimator->estimate = static fn(): FoodEstimate => new FoodEstimate('Fennel', Unit::Gram, [
             'energy' => 2000.0, 'protein' => 6.4, 'carbohydrate' => 33.0, 'sugar' => 1.0, 'fat' => 0.5, 'fibre' => 2.1,
-        ], []);
+        ], [], ['plant']);
 
         [$status, $answer] = $this->request('POST', '/api/foods', ['name' => 'fennel']);
 

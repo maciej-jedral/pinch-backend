@@ -56,7 +56,7 @@ final class Fixtures
 
     /**
      * @param array{float, float, float, float, float, float} $per100
-     * @param list<FoodCategory>                               $categories
+     * @param list<FoodCategory>                              $categories
      */
     public static function food(string $name, array $per100, Unit $unit = Unit::Gram, array $categories = [FoodCategory::Plant]): Food
     {

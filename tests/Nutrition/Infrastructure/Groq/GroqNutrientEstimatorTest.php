@@ -48,6 +48,7 @@ final class GroqNutrientEstimatorTest extends TestCase
             'unit' => 'g',
             'per100' => ['energy' => 149, 'protein' => 6.4, 'carbohydrate' => 33, 'sugar' => 1, 'fat' => 0.5, 'fibre' => 2.1],
             'measures' => [['name' => 'clove', 'amount' => 5], ['name' => 'head', 'amount' => 50]],
+            'categories' => ['plant'],
         ];
     }
 
@@ -68,7 +69,12 @@ final class GroqNutrientEstimatorTest extends TestCase
         self::assertSame('required', $body['tool_choice']);
         self::assertSame(['estimate'], array_map(static fn(array $tool): string => $tool['function']['name'], $body['tools']));
         $parameters = $body['tools'][0]['function']['parameters'];
-        self::assertSame(['isFood', 'name', 'unit', 'per100', 'measures'], $parameters['required']);
+        self::assertSame(['isFood', 'name', 'unit', 'per100', 'measures', 'categories'], $parameters['required']);
+        self::assertSame(
+            ['plant', 'dairy', 'egg', 'honey', 'fish', 'meat'],
+            $parameters['properties']['categories']['items']['enum'],
+        );
+        self::assertStringContainsString('pesto', $body['messages'][0]['content']);
         self::assertSame(['energy', 'protein', 'carbohydrate', 'sugar', 'fat', 'fibre'], $parameters['properties']['per100']['required']);
         self::assertSame('system', $body['messages'][0]['role']);
         self::assertStringContainsString('per 100', $body['messages'][0]['content']);
@@ -84,7 +90,16 @@ final class GroqNutrientEstimatorTest extends TestCase
             Unit::Gram,
             ['energy' => 149.0, 'protein' => 6.4, 'carbohydrate' => 33.0, 'sugar' => 1.0, 'fat' => 0.5, 'fibre' => 2.1],
             [['name' => 'clove', 'amount' => 5.0], ['name' => 'head', 'amount' => 50.0]],
+            ['plant'],
         ), $estimate);
+    }
+
+    /** The estimator only checks the shape; AddFood checks the codes. */
+    public function testCategoriesPassAsGiven(): void
+    {
+        $estimate = $this->estimator(self::toolCall(['categories' => ['dairy', 'plant', 'mineral']] + self::garlic()))->estimate('pesto');
+
+        self::assertSame(['dairy', 'plant', 'mineral'], $estimate?->categories);
     }
 
     public function testMillilitresAndNoMeasures(): void
@@ -135,6 +150,9 @@ final class GroqNutrientEstimatorTest extends TestCase
         yield 'an amount as text' => [self::toolCall(['per100' => ['energy' => '149 kcal'] + self::garlic()['per100']] + self::garlic())];
         yield 'no name' => [self::toolCall(['name' => null] + self::garlic())];
         yield 'measures not a list' => [self::toolCall(['measures' => ['clove' => 5]] + self::garlic())];
+        yield 'no categories' => [self::toolCall(array_diff_key(self::garlic(), ['categories' => 0]))];
+        yield 'categories not a list' => [self::toolCall(['categories' => ['plant' => true]] + self::garlic())];
+        yield 'a category not text' => [self::toolCall(['categories' => [1]] + self::garlic())];
         yield 'a measure without an amount' => [self::toolCall(['measures' => [['name' => 'clove']]] + self::garlic())];
     }
 }
