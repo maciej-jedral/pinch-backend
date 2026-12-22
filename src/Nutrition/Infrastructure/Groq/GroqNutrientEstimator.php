@@ -31,7 +31,8 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
 
         Otherwise call estimate with isFood true and:
         - name: the Food's common name in English, singular, capitalised like a sentence ("Garlic", "Olive oil",
-          "Egg"), without amounts, brands or pieces ("garlic cloves" is Garlic).
+          "Egg", "Chickpea"), without amounts, brands or pieces ("garlic cloves" is Garlic). Oats are
+          always "Oats", never "Oat".
         - unit: "ml" for liquids people pour (milk, oil, juice, stock), otherwise "g".
         - per100: typical values per 100 g or 100 ml of the raw or as-sold Food, as on a nutrition label:
           energy in kcal; protein, carbohydrate, sugar, fat and fibre in grams, as on a European label:
@@ -155,7 +156,7 @@ final readonly class GroqNutrientEstimator implements NutrientEstimator
                 'type' => 'object',
                 'properties' => [
                     'isFood' => ['type' => 'boolean'],
-                    'name' => ['type' => 'string', 'description' => 'Common English name, singular.'],
+                    'name' => ['type' => 'string', 'description' => 'Common English name, singular; but Oats, never Oat.'],
                     'unit' => ['type' => 'string', 'enum' => ['g', 'ml']],
                     'per100' => [
                         'type' => 'object',

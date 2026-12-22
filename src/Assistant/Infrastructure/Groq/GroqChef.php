@@ -74,7 +74,8 @@ final readonly class GroqChef implements Chef
 
         Write everything in English, whatever language the person uses: the name, the steps, and each
         Ingredient's name as a singular English food name, the way a food catalog lists it ("Egg", "Garlic",
-        "Wheat flour"; not "eggs", "garlic cloves" or "mąka").
+        "Chickpea", "Cherry tomato"; not "eggs", "garlic cloves" or "mąka"). Oats are always
+        "Oats", never "Oat".
 
         Fill only what the person says. A quantity, the number of servings or a name they don't give stays null;
         never guess one. Never invent steps: write the steps they give, in English, one action or a few short
@@ -294,7 +295,7 @@ final readonly class GroqChef implements Chef
                     'ingredients' => ['type' => 'array', 'items' => [
                         'type' => 'object',
                         'properties' => [
-                            'name' => ['type' => 'string', 'description' => 'Singular English food name, e.g. Egg.'],
+                            'name' => ['type' => 'string', 'description' => 'Singular English food name, e.g. Egg; but Oats, never Oat.'],
                             'quantity' => $nullable('number', 'How much, in unit; null when not given.'),
                             'unit' => $nullable('string', 'g, ml, or a singular counting word such as clove or egg.'),
                             'metricAmount' => $nullable('number', 'The quantity in g or ml when unit is neither.'),

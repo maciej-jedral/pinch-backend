@@ -16,6 +16,22 @@ use Doctrine\Migrations\Version\Version;
  */
 final class FoodCategoriesMigrationTest extends DatabaseTestCase
 {
+    /** The seed Foods renamed since (Version20261222120000), with their names when this migration ran. */
+    private const array NAMES_THEN = [
+        'Black bean' => 'Black beans',
+        'Blueberry' => 'Blueberries',
+        'Canned tomato' => 'Canned tomatoes',
+        'Cherry tomato' => 'Cherry tomatoes',
+        'Chickpea' => 'Chickpeas',
+        'Egg noodle' => 'Egg noodles',
+        'Frozen pea' => 'Frozen peas',
+        'Kalamata olive' => 'Kalamata olives',
+        'Kidney bean' => 'Kidney beans',
+        'Mushroom' => 'Mushrooms',
+        'Prawn' => 'Prawns',
+        'Red lentil' => 'Red lentils',
+    ];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,13 +45,18 @@ final class FoodCategoriesMigrationTest extends DatabaseTestCase
         parent::tearDown();
     }
 
-    /** @return array<string, list<string>> the seed Foods' Categories by name */
+    /** @return array<string, list<string>> the seed Foods' Categories by the name they had then */
     private static function seed(): array
     {
         /** @var array{foods: list<array{name: string, categories: list<string>}>} $data */
         $data = json_decode((string) file_get_contents('data/meals.json'), true, flags: \JSON_THROW_ON_ERROR);
 
-        return array_column($data['foods'], 'categories', 'name');
+        $seed = [];
+        foreach ($data['foods'] as $food) {
+            $seed[self::NAMES_THEN[$food['name']] ?? $food['name']] = $food['categories'];
+        }
+
+        return $seed;
     }
 
     private static function insertFood(string $name): void

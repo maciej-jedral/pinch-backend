@@ -143,7 +143,7 @@
       ]
     },
     {
-      "name": "Black beans",
+      "name": "Black bean",
       "unit": "g",
       "categories": [
         "plant"
@@ -164,7 +164,7 @@
       ]
     },
     {
-      "name": "Blueberries",
+      "name": "Blueberry",
       "unit": "g",
       "categories": [
         "plant"
@@ -243,7 +243,7 @@
       ]
     },
     {
-      "name": "Canned tomatoes",
+      "name": "Canned tomato",
       "unit": "g",
       "categories": [
         "plant"
@@ -322,7 +322,7 @@
       "measures": []
     },
     {
-      "name": "Cherry tomatoes",
+      "name": "Cherry tomato",
       "unit": "g",
       "categories": [
         "plant"
@@ -359,7 +359,7 @@
       "measures": []
     },
     {
-      "name": "Chickpeas",
+      "name": "Chickpea",
       "unit": "g",
       "categories": [
         "plant"
@@ -518,7 +518,7 @@
       ]
     },
     {
-      "name": "Egg noodles",
+      "name": "Egg noodle",
       "unit": "g",
       "categories": [
         "plant",
@@ -572,7 +572,7 @@
       ]
     },
     {
-      "name": "Frozen peas",
+      "name": "Frozen pea",
       "unit": "g",
       "categories": [
         "plant"
@@ -688,7 +688,7 @@
       ]
     },
     {
-      "name": "Kalamata olives",
+      "name": "Kalamata olive",
       "unit": "g",
       "categories": [
         "plant"
@@ -704,7 +704,7 @@
       "measures": []
     },
     {
-      "name": "Kidney beans",
+      "name": "Kidney bean",
       "unit": "g",
       "categories": [
         "plant"
@@ -831,7 +831,7 @@
       ]
     },
     {
-      "name": "Mushrooms",
+      "name": "Mushroom",
       "unit": "g",
       "categories": [
         "plant"
@@ -1027,7 +1027,7 @@
       ]
     },
     {
-      "name": "Prawns",
+      "name": "Prawn",
       "unit": "g",
       "categories": [
         "fish"
@@ -1059,7 +1059,7 @@
       "measures": []
     },
     {
-      "name": "Red lentils",
+      "name": "Red lentil",
       "unit": "g",
       "categories": [
         "plant"
@@ -1428,7 +1428,7 @@
           "unit": "tbsp"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         }
@@ -1449,7 +1449,7 @@
           "unit": "g"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         },
@@ -1552,7 +1552,7 @@
           "unit": "tbsp"
         },
         {
-          "food": "Blueberries",
+          "food": "Blueberry",
           "amount": 75,
           "unit": "g"
         }
@@ -1694,7 +1694,7 @@
           "unit": "clove"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         },
@@ -1757,7 +1757,7 @@
           "unit": "tbsp"
         },
         {
-          "food": "Red lentils",
+          "food": "Red lentil",
           "amount": 250,
           "unit": "g"
         },
@@ -1819,12 +1819,12 @@
           "unit": "tbsp"
         },
         {
-          "food": "Chickpeas",
+          "food": "Chickpea",
           "amount": 2,
           "unit": "can"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         },
@@ -1860,7 +1860,7 @@
           "unit": "cucumber"
         },
         {
-          "food": "Cherry tomatoes",
+          "food": "Cherry tomato",
           "amount": 2,
           "unit": "handful"
         },
@@ -1870,7 +1870,7 @@
           "unit": "onion"
         },
         {
-          "food": "Kalamata olives",
+          "food": "Kalamata olive",
           "amount": 60,
           "unit": "g"
         },
@@ -1906,7 +1906,7 @@
           "unit": "ball"
         },
         {
-          "food": "Cherry tomatoes",
+          "food": "Cherry tomato",
           "amount": 3,
           "unit": "handful"
         },
@@ -2025,7 +2025,7 @@
           "unit": "tbsp"
         },
         {
-          "food": "Cherry tomatoes",
+          "food": "Cherry tomato",
           "amount": 1,
           "unit": "handful"
         },
@@ -2057,7 +2057,7 @@
           "unit": "rasher"
         },
         {
-          "food": "Frozen peas",
+          "food": "Frozen pea",
           "amount": 1,
           "unit": "cup"
         },
@@ -2105,7 +2105,7 @@
           "unit": "clove"
         },
         {
-          "food": "Mushrooms",
+          "food": "Mushroom",
           "amount": 300,
           "unit": "g"
         },
@@ -2184,7 +2184,7 @@
           "unit": "g"
         },
         {
-          "food": "Prawns",
+          "food": "Prawn",
           "amount": 250,
           "unit": "g"
         },
@@ -2226,7 +2226,7 @@
           "unit": "egg"
         },
         {
-          "food": "Frozen peas",
+          "food": "Frozen pea",
           "amount": 0.5,
           "unit": "cup"
         },
@@ -2274,7 +2274,7 @@
           "unit": "g"
         },
         {
-          "food": "Egg noodles",
+          "food": "Egg noodle",
           "amount": 150,
           "unit": "g"
         },
@@ -2414,12 +2414,12 @@
           "unit": "g"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         },
         {
-          "food": "Kidney beans",
+          "food": "Kidney bean",
           "amount": 1,
           "unit": "can"
         },
@@ -2499,7 +2499,7 @@
           "unit": "potato"
         },
         {
-          "food": "Black beans",
+          "food": "Black bean",
           "amount": 1,
           "unit": "can"
         },
@@ -2509,7 +2509,7 @@
           "unit": "avocado"
         },
         {
-          "food": "Cherry tomatoes",
+          "food": "Cherry tomato",
           "amount": 1,
           "unit": "handful"
         },
@@ -2582,12 +2582,12 @@
           "unit": "potato"
         },
         {
-          "food": "Canned tomatoes",
+          "food": "Canned tomato",
           "amount": 1,
           "unit": "can"
         },
         {
-          "food": "Kidney beans",
+          "food": "Kidney bean",
           "amount": 1,
           "unit": "can"
         },
